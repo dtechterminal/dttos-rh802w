@@ -1,6 +1,6 @@
-# Working on rh802w-openwrt
+# Working on dttos-rh802w
 
-Read `README.md` first for the hardware, flash layout and rules.
+Read `README.md` and `notes/board-facts.md` first: hardware, flash layout, rules.
 
 - The dumped router is the owner's main internet: never reboot, flash or
   change it. Read from the dump in `backups/` instead.

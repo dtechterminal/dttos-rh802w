@@ -1,6 +1,10 @@
-# OpenWrt for the RH802W (Hathway fibre router)
+# DTTOS for the Richerlink RH802W (Hathway fibre router)
 
-Status: firmware dumped, nothing ported yet. Nothing here can be flashed.
+Status: firmware dumped, first build in progress. **Nothing here has run on a
+real router, and nothing may be flashed yet.**
+
+Board details: [notes/board-facts.md](notes/board-facts.md). The shared source is
+the parent, [DTTOS-wrt-main](https://github.com/dtechterminal/DTTOS-wrt-main).
 
 ## Hardware (read from a running unit)
 
@@ -15,7 +19,7 @@ Status: firmware dumped, nothing ported yet. Nothing here can be flashed.
 
 The firmware image is tagged `RH802W_DB_Hathway`. The fibre equipment ID is `RL802W`.
 
-The Nokia G-2425G port (`g2425g-openwrt`) uses the same chip and WiFi. Its
+The maker is Richerlink. The Nokia G-2425G port (`g2425g-openwrt`) uses the same chip and WiFi. Its
 laser is a UX3320, so its laser code does not fit here.
 
 ## Stock flash layout
@@ -45,3 +49,7 @@ Every partition was read twice and matched. Checksums: `SHA256SUMS`.
 - The dumped unit is the owner's main internet. Do not reboot or flash it.
 - Port and test on a second unit, with a serial console.
 - No passwords, serial numbers, MAC addresses or WAN addresses in git.
+
+DTTOS is based on OpenWrt. OpenWrt is a registered trademark of Software
+Freedom Conservancy. DTTOS is not affiliated with or endorsed by OpenWrt,
+Software Freedom Conservancy, Richerlink or Hathway.

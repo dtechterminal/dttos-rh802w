@@ -5,3 +5,5 @@ openwrt/
 *.bin
 *.core
 *.log
+dist/
+parent/
