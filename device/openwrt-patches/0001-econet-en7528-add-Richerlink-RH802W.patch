@@ -1,0 +1,479 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: dttos <dttos@localhost>
+Date: Wed, 23 Dec 2026 22:13:12 +0530
+Subject: [PATCH] econet: en7528: add Richerlink RH802W
+
+EN7528, 256 MiB RAM, 128 MiB (likely) SPI-NAND, MT7603E + MT7663E, four
+LAN ports, USB, GPON. Sold by Hathway in India.
+
+OpenWrt goes into stock slot 2 and the empty partition behind it; the
+stock firmware in slot 1, the bootloader and the factory data are
+read-only. The initramfs image has its own device tree and does not write
+flash. GPIO 16, the laser's transmit disable, is reserved.
+
+Written from a dump of the stock firmware. Not tested on a router.
+
+Co-Authored-By: Claude Code <noreply@anthropic.com>
+---
+ .../econet/base-files/etc/board.d/01_leds     |   5 +
+ .../econet/base-files/etc/board.d/02_network  |   3 +-
+ .../econet/base-files/lib/upgrade/platform.sh |  12 +-
+ .../linux/econet/base-files/sbin/en75_chboot  |  14 +
+ .../dts/en7528_richerlink_rh802w-ram.dts      |  25 ++
+ .../econet/dts/en7528_richerlink_rh802w.dts   | 289 ++++++++++++++++++
+ target/linux/econet/image/en7528.mk           |  29 ++
+ 7 files changed, 375 insertions(+), 2 deletions(-)
+ create mode 100644 target/linux/econet/dts/en7528_richerlink_rh802w-ram.dts
+ create mode 100644 target/linux/econet/dts/en7528_richerlink_rh802w.dts
+
+diff --git a/target/linux/econet/base-files/etc/board.d/01_leds b/target/linux/econet/base-files/etc/board.d/01_leds
+index 6df2b78..0abbb35 100644
+--- a/target/linux/econet/base-files/etc/board.d/01_leds
++++ b/target/linux/econet/base-files/etc/board.d/01_leds
+@@ -46,6 +46,11 @@ nokia,g-2425g)
+ 	ucidef_set_led_wlan "wlan2g" "WLAN 2.4G" "mt76-phy0" "phy0tpt"
+ 	ucidef_set_led_wlan "wlan5g" "WLAN 5G" "mt76-phy1" "phy1tpt"
+ 	;;
++richerlink,rh802w)
++	# Which lamp belongs to which socket is a guess.
++	ucidef_set_led_usbport "usb1" "USB 1" ":usb-1" "usb1-port1" "usb2-port1"
++	ucidef_set_led_usbport "usb2" "USB 2" ":usb-2" "usb1-port2"
++	;;
+ esac
+ 
+ board_config_flush
+diff --git a/target/linux/econet/base-files/etc/board.d/02_network b/target/linux/econet/base-files/etc/board.d/02_network
+index 88fd335..0cedcd7 100644
+--- a/target/linux/econet/base-files/etc/board.d/02_network
++++ b/target/linux/econet/base-files/etc/board.d/02_network
+@@ -12,7 +12,8 @@ econet_setup_interfaces()
+ 	econet,en7528-generic|\
+ 	jiofiber,jcow407|\
+ 	jiofiber,jcow414|\
+-	nokia,g-2425g)
++	nokia,g-2425g|\
++	richerlink,rh802w)
+ 		ucidef_set_interface_lan "lan1 lan2 lan3 lan4"
+ 		;;
+ 	*)
+diff --git a/target/linux/econet/base-files/lib/upgrade/platform.sh b/target/linux/econet/base-files/lib/upgrade/platform.sh
+index bbe5cf3..8917c38 100644
+--- a/target/linux/econet/base-files/lib/upgrade/platform.sh
++++ b/target/linux/econet/base-files/lib/upgrade/platform.sh
+@@ -62,6 +62,15 @@ platform_check_image() {
+ 	jiofiber,jcow414)
+ 		return 0
+ 		;;
++	richerlink,rh802w)
++		# the image that runs from memory leaves flash alone
++		[ -n "$(find_mtd_index tclinux_kernel)" ] || {
++			echo "started from memory: this image does not write flash"
++			return 1
++		}
++		nand_do_platform_check "${board//,/_}" "$1"
++		return
++		;;
+ 	nokia,g-2425g)
+ 		nand_do_platform_check "${board//,/_}" "$1" || return 1
+ 		[ "$(tar xOf "$1" "sysupgrade-${board//,/_}/kernel" 2>/dev/null |
+@@ -88,7 +97,8 @@ platform_do_upgrade() {
+ 	dasan,h660gm-a-airtel|\
+ 	dasan,h660gm-a-generic|\
+ 	jiofiber,jcow407|\
+-	jiofiber,jcow414)
++	jiofiber,jcow414|\
++	richerlink,rh802w)
+ 		CI_KERNPART="tclinux_kernel"
+ 		nand_do_upgrade "$1"
+ 		;;
+diff --git a/target/linux/econet/base-files/sbin/en75_chboot b/target/linux/econet/base-files/sbin/en75_chboot
+index 165a3eb..2873beb 100755
+--- a/target/linux/econet/base-files/sbin/en75_chboot
++++ b/target/linux/econet/base-files/sbin/en75_chboot
+@@ -173,6 +173,20 @@ main() {
+         code_openwrt=30
+         code_factory=31
+         ;;
++    richerlink,rh802w)
++        # OpenWrt is in slot 2 here, the factory firmware in slot 1
++        part=$(part_named '"reservearea"')
++        offset_blocks=16
++        block_size=$((1024 * 128))
++        code_offset=0
++        code_openwrt=31
++        code_factory=30
++        if [ -n "$1" ]; then
++            echo "reservearea is read-only on this board."
++            echo "Use the bootloader's bootswap command on the serial console."
++            exit 1
++        fi
++        ;;
+     chinamobile,gs3101)
+         part=$(part_named '"reservearea"')
+         offset_blocks=12
+diff --git a/target/linux/econet/dts/en7528_richerlink_rh802w-ram.dts b/target/linux/econet/dts/en7528_richerlink_rh802w-ram.dts
+new file mode 100644
+index 0000000..5ab41aa
+--- /dev/null
++++ b/target/linux/econet/dts/en7528_richerlink_rh802w-ram.dts
+@@ -0,0 +1,25 @@
++// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
++
++#include "en7528_richerlink_rh802w.dts"
++
++/*
++ * The device tree of the initramfs image, which is loaded into memory for a
++ * first test and must not write flash: no econet,bmt (that driver can write
++ * its tables when it starts), no "ubi" partition to attach, and slot 2
++ * read-only like the rest. Without econet,bmt the offsets are physical
++ * ones; they are the same unless the stock firmware remapped a block.
++ */
++
++/delete-node/ &slot2_ubi;
++
++&slot2_kernel {
++	label = "tclinux_slave";
++	reg = <0x1880000 0x1800000>;
++	read-only;
++	/delete-property/ econet,enable-remap;
++};
++
++&nand {
++	/delete-property/ econet,bmt;
++	/delete-property/ econet,bbt-table-size;
++};
+diff --git a/target/linux/econet/dts/en7528_richerlink_rh802w.dts b/target/linux/econet/dts/en7528_richerlink_rh802w.dts
+new file mode 100644
+index 0000000..35eee84
+--- /dev/null
++++ b/target/linux/econet/dts/en7528_richerlink_rh802w.dts
+@@ -0,0 +1,289 @@
++// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
++/dts-v1/;
++
++#include "en7528.dtsi"
++
++#include <dt-bindings/gpio/gpio.h>
++#include <dt-bindings/input/input.h>
++#include <dt-bindings/leds/common.h>
++
++/*
++ * Richerlink RH802W (EcoNet EN7528, 256 MiB RAM, SPI-NAND, MT7603E +
++ * MT7663E), the Hathway fibre router.
++ *
++ * Written from a dump of the stock firmware: not tested on a router.
++ *
++ * OpenWrt lives in stock slot 2 and the empty "yaffs" partition behind it.
++ * Slot 1 keeps the stock firmware and, like everything else, is read-only.
++ */
++
++/ {
++	model = "Richerlink RH802W";
++	compatible = "richerlink,rh802w", "econet,en7528";
++
++	aliases {
++		serial0 = &uart;
++		led-boot = &led_power;
++		led-failsafe = &led_power;
++		led-running = &led_power;
++		led-upgrade = &led_power;
++	};
++
++	memory@0 {
++		device_type = "memory";
++		/*
++		 * 256 MiB fitted; stock Linux uses only what is below
++		 * 0x0f000000 (System RAM 00002000-0effffff). Do the same.
++		 */
++		reg = <0x00000000 0x0f000000>;
++	};
++
++	chosen {
++		stdout-path = "/serial@1fbf0000:115200";
++	};
++
++	/*
++	 * The pins and their polarity are from the stock LED driver. The
++	 * colours are not in it: two are assumed, the names userspace expects.
++	 */
++	leds {
++		compatible = "gpio-leds";
++
++		led_power: led-power {
++			function = LED_FUNCTION_POWER;
++			gpios = <&pinctrl 36 GPIO_ACTIVE_LOW>;
++			default-state = "on";
++		};
++
++		led-internet {
++			color = <LED_COLOR_ID_GREEN>;
++			function = LED_FUNCTION_WAN_ONLINE;
++			gpios = <&pinctrl 8 GPIO_ACTIVE_LOW>;
++		};
++
++		led-pon {
++			color = <LED_COLOR_ID_GREEN>;
++			function = "pon";
++			gpios = <&pinctrl 34 GPIO_ACTIVE_LOW>;
++		};
++
++		led-los {
++			function = "los";
++			gpios = <&pinctrl 32 GPIO_ACTIVE_LOW>;
++		};
++
++		led-usb-1 {
++			function = LED_FUNCTION_USB;
++			function-enumerator = <1>;
++			gpios = <&pinctrl 4 GPIO_ACTIVE_LOW>;
++		};
++
++		led-usb-2 {
++			function = LED_FUNCTION_USB;
++			function-enumerator = <2>;
++			gpios = <&pinctrl 6 GPIO_ACTIVE_LOW>;
++		};
++
++		led-wps {
++			function = LED_FUNCTION_WPS;
++			gpios = <&pinctrl 7 GPIO_ACTIVE_LOW>;
++		};
++	};
++
++	/* only GPIO0-GPIO15 can raise an interrupt, poll these */
++	keys {
++		compatible = "gpio-keys-polled";
++		poll-interval = <100>;
++
++		key-reset {
++			label = "reset";
++			gpios = <&pinctrl 22 GPIO_ACTIVE_LOW>;
++			linux,code = <KEY_RESTART>;
++		};
++
++		key-wps {
++			label = "wps";
++			gpios = <&pinctrl 30 GPIO_ACTIVE_LOW>;
++			linux,code = <KEY_WPS_BUTTON>;
++		};
++	};
++};
++
++&pinctrl {
++	/*
++	 * GPIO 16 is the laser's transmit disable. In the stock driver high
++	 * switches the transmitter off, which nobody has measured. Nothing
++	 * here may drive it: it stays as the bootloader leaves it (an input),
++	 * and neither a driver nor userspace can ask for it.
++	 */
++	gpio-reserved-ranges = <16 1>;
++};
++
++/*
++ * No USB power switch was found in the stock kernel, so there is no
++ * vbus-supply here. The GPHY LED pins (GPIO30-37) are lamps and a button on
++ * this board: leave them GPIOs.
++ */
++&usb {
++	status = "okay";
++};
++
++&pcie0 {
++	status = "okay";
++};
++
++&pcie1 {
++	status = "okay";
++};
++
++/* 2.4 GHz MT7603E */
++&slot0 {
++	status = "okay";
++
++	wifi@0,0 {
++		compatible = "mediatek,mt76";
++		reg = <0x0000 0 0 0 0>;
++		nvmem-cells = <&macaddr_bl 0>, <&eeprom_reservearea_1c0000>;
++		nvmem-cell-names = "mac-address", "eeprom";
++		ieee80211-freq-limit = <2400000 2500000>;
++	};
++};
++
++/* 5 GHz MT7663E */
++&slot1 {
++	status = "okay";
++
++	wifi@0,0 {
++		compatible = "mediatek,mt76";
++		reg = <0x0000 0 0 0 0>;
++		nvmem-cells = <&macaddr_bl 1>, <&eeprom_reservearea_4b000>;
++		nvmem-cell-names = "mac-address", "eeprom";
++		ieee80211-freq-limit = <5000000 6000000>;
++	};
++};
++
++&gmac0 {
++	status = "okay";
++	nvmem-cells = <&macaddr_bl 0>;
++	nvmem-cell-names = "mac-address";
++};
++
++&switch {
++	status = "okay";
++};
++
++/* The stock port map numbers the sockets in reverse switch port order. */
++&gsw_port1 {
++	label = "lan4";
++	status = "okay";
++};
++
++&gsw_port2 {
++	label = "lan3";
++	status = "okay";
++};
++
++&gsw_port3 {
++	label = "lan2";
++	status = "okay";
++};
++
++&gsw_port4 {
++	label = "lan1";
++	status = "okay";
++};
++
++&nand {
++	status = "okay";
++	econet,bmt;
++	econet,bbt-table-size = <250>;
++
++	partitions {
++		compatible = "fixed-partitions";
++		#address-cells = <1>;
++		#size-cells = <1>;
++
++		partition@0 {
++			label = "bootloader";
++			reg = <0x0 0x40000>;
++			read-only;
++
++			nvmem-layout {
++				compatible = "fixed-layout";
++				#address-cells = <1>;
++				#size-cells = <1>;
++
++				macaddr_bl: macaddr@3fe48 {
++					compatible = "mac-base";
++					reg = <0x3fe48 0x6>;
++					#nvmem-cell-cells = <1>;
++				};
++			};
++		};
++
++		partition@40000 {
++			label = "romfile";
++			reg = <0x40000 0x40000>;
++			read-only;
++		};
++
++		/* stock firmware, slot 1 */
++		partition@80000 {
++			label = "tclinux";
++			reg = <0x80000 0x1800000>;
++			read-only;
++		};
++
++		/* slot 2: stock "tclinux_slave", 0x1880000 + 0x1800000 */
++		slot2_kernel: partition@1880000 {
++			label = "tclinux_kernel";
++			reg = <0x1880000 0x400000>;
++			econet,enable-remap;
++		};
++
++		/* the rest of slot 2 and the stock "yaffs" partition */
++		slot2_ubi: partition@1c80000 {
++			label = "ubi";
++			reg = <0x1c80000 0x3400000>;
++		};
++
++		partition@5080000 {
++			label = "config";
++			reg = <0x5080000 0x200000>;
++			read-only;
++		};
++
++		/*
++		 * The bootloader lays out the last two from the end of the
++		 * usable flash (7/8 of the chip): these are the offsets on a
++		 * 128 MiB chip.
++		 */
++		partition@65c0000 {
++			label = "vendor";
++			reg = <0x65c0000 0x800000>;
++			read-only;
++		};
++
++		partition@6dc0000 {
++			label = "reservearea";
++			reg = <0x6dc0000 0x240000>;
++			read-only;
++
++			nvmem-layout {
++				compatible = "fixed-layout";
++				#address-cells = <1>;
++				#size-cells = <1>;
++
++				/* 5GHz */
++				eeprom_reservearea_4b000: eeprom@4b000 {
++					reg = <0x4b000 0x4da8>;
++				};
++
++				/* 2.4GHz */
++				eeprom_reservearea_1c0000: eeprom@1c0000 {
++					reg = <0x1c0000 0x400>;
++				};
++			};
++		};
++	};
++};
+diff --git a/target/linux/econet/image/en7528.mk b/target/linux/econet/image/en7528.mk
+index 1b75470..5785e5c 100644
+--- a/target/linux/econet/image/en7528.mk
++++ b/target/linux/econet/image/en7528.mk
+@@ -94,3 +94,32 @@ define Device/nokia_g-2425g
+     kmod-usb3 kmod-usb-ledtrig-usbport kmod-ramoops
+ endef
+ TARGET_DEVICES += nokia_g-2425g
++
++# The device tree of the initramfs image: the last one in DEVICE_DTS
++define Build/append-ram-dtb
++	cat $(KDIR)/image-$(lastword $(DEVICE_DTS)).dtb >> $@
++endef
++
++# Richerlink RH802W, installed in stock slot 2 (24 MiB); its UBI goes on into
++# the empty partition behind the slot. The stock firmware stays in slot 1.
++#
++# The bootloader takes the kernel length from slot 1 even when it boots slot
++# 2, and puts its LZMA work area that far behind the start of the compressed
++# kernel. So ours must be smaller than the stock one (0x3de8be bytes).
++#
++# The initramfs image is for a first test from memory: loaded at 0x80020000
++# and started there. vmlinuz unpacks to 0x81000000 and must end before that.
++define Device/richerlink_rh802w
++  $(call Device/tclinux-ubi)
++  DEVICE_VENDOR := Richerlink
++  DEVICE_MODEL := RH802W
++  DEVICE_DTS := en7528_richerlink_rh802w en7528_richerlink_rh802w-ram
++  FACTORY_SIZE := 24m
++  TRX_MODEL := RH802W_DB_Hathway
++  TRX_LOADADDR := 0x80002000
++  KERNEL := kernel-bin | append-dtb | tclinux-free-bootbase-jump | lzma | \
++    check-size 3900k | kernel-trx
++  KERNEL_INITRAMFS := kernel-bin | append-ram-dtb | check-size 15m
++  DEVICE_PACKAGES := kmod-usb3 kmod-mt7603 kmod-mt7615e kmod-mt7663-firmware-ap
++endef
++TARGET_DEVICES += richerlink_rh802w
+-- 
+2.56.1
+

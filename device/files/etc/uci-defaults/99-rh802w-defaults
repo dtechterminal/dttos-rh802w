@@ -1,0 +1,19 @@
+#!/bin/sh
+# Richerlink RH802W first-boot defaults. The LAN stays as OpenWrt sets it
+# (192.168.1.1, DHCP server on, SSH on :22; root has no password until the
+# setup page sets one). WiFi is configured but off until then, so no open
+# network is broadcast.
+#
+# Once only: uci-defaults run again after every sysupgrade. The marker is the
+# one 82_luci-cortex-setup reads to tell a kept configuration from a new one.
+[ "$(uci -q get system.@system[0].g2425g_defaults)" = 1 ] && exit 0
+
+[ -f /etc/board.json ] && /sbin/wifi config >/dev/null 2>&1
+for s in $(uci -q show wireless | sed -n "s/^wireless\.\([^.=]*\)=wifi-\(device\|iface\)$/\1/p"); do
+	uci -q set wireless."$s".disabled='1'
+done
+uci -q commit wireless
+
+uci set system.@system[0].g2425g_defaults='1'
+uci commit system
+exit 0

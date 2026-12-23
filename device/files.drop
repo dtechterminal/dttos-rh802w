@@ -1,0 +1,18 @@
+# Parts of configs/files that only fit the Nokia G-2425G, one path per line.
+# The one-shot slot-B trial: it reads the Nokia boot-slot record. Without
+# one the dead-man switch counts every boot as a trial and restarts the
+# router every 15 minutes, so none of it may ship here.
+etc/rc.local
+lib/preinit/15_early_ssh
+sbin/g2425g-deadman
+etc/init.d/g2425g-bootcount
+etc/rc.d/S99g2425g-bootcount
+lib/g2425g/bootflag.sh
+usr/share/rpcd/ucode/g2425g-slot.uc
+usr/share/rpcd/acl.d/g2425g-slot.json
+etc/uci-defaults/99-g2425g-slotb-test
+# WiFi calibration: here the device tree reads it straight from "reservearea"
+lib/g2425g/wifi-cal.sh
+lib/preinit/82_g2425g_wifi_cal
+# reads the country's home from g2425g-voice, which is not in this image
+etc/uci-defaults/94-g2425g-country

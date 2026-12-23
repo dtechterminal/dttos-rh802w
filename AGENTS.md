@@ -7,3 +7,11 @@ Read `README.md` and `notes/board-facts.md` first: hardware, flash layout, rules
 - `backups/` holds secrets. Never commit it or quote passwords, serial
   numbers, MAC addresses or WAN addresses from it.
 - Nothing here is tested on hardware. Say so in notes and commits.
+- This repository holds only what is different on this router. A change that
+  suits every router goes into the parent, DTTOS-wrt-main.
+- The laser must never transmit by accident. No fibre package in the image
+  (`DROP_PACKAGES`; the build checks it), and nothing may drive GPIO 16 until
+  its polarity has been measured.
+- bootloader, romfile, slot 1 and reservearea stay read-only.
+- After a change to `device/openwrt-patches/`, the tree in `openwrt/` must have
+  the same commits, or be deleted: the build compares them.

@@ -1,79 +1,124 @@
 # RH802W board facts
 
-Read from the dump of one running unit (2026-12-23). "Confirmed" means read
-from that unit. "Likely" means it fits other boards and still needs checking.
-Nothing of ours has run on this router.
+From the dump of one running unit (2026-12-23). **Nothing of ours has run on
+this router.** The words mean:
+
+- **Confirmed**: read from that unit, or from the code of its own bootloader
+  and stock firmware. Some of it was checked by running the bootloader's code
+  in an emulator on a copy of the flash. That is still not a test on a router.
+- **Guess**: fits other boards or the numbers, nothing here proves it.
 
 The maker is Richerlink. The stock image is tagged `RH802W_DB_Hathway` and
 the fibre equipment ID is `RL802W`.
 
-## Closest boards already in OpenWrt
-
-- `en7528_jiofiber.dtsi` (JCOW407, JCOW414): same factory area size and the
-  same two WiFi EEPROM offsets, same kernel load address, `econet,bmt`.
-- `en7528_dasan_h660gm-a*`: same chip, 128 MB flash.
-- `en7528_nokia_g-2425g` (DTTOS parent): same chip and WiFi, other laser.
-
 ## Flash
 
-2 KB pages, 128 KB blocks, SPI NAND. The stock kernel has bad-block
-management on (`TCSUPPORT_NAND_BMT=y`). Sizes are confirmed. The offsets are
-**likely**: they assume the partitions follow each other without gaps.
+SPI NAND, 2 KB pages, 128 KB blocks.
 
-| Partition | Offset | Size | State |
+| Partition | Offset | Size | In our firmware |
 |---|---|---|---|
-| bootloader | 0x0 | 0x40000 | |
-| romfile | 0x40000 | 0x40000 | settings |
-| tclinux | 0x80000 | 0x1800000 | slot 1, running, V2.1.5-42588 |
-| tclinux_slave | 0x1880000 | 0x1800000 | slot 2, V2.1.1P1T6 / 41148 |
-| yaffs | 0x3080000 | 0x2000000 | empty |
-| config | 0x5080000 | 0x200000 | empty |
-| vendor | 0x5280000 | 0x800000 | JFFS2 |
-| reservearea | **unknown** | 0x240000 | factory data |
+| bootloader | 0x0 | 0x40000 | read-only |
+| romfile | 0x40000 | 0x40000 | read-only |
+| tclinux (slot 1) | 0x80000 | 0x1800000 | read-only, stock firmware stays |
+| tclinux_slave (slot 2) | 0x1880000 | 0x1800000 | kernel in the first 4 MB, then UBI |
+| yaffs | 0x3080000 | 0x2000000 | the rest of UBI (was empty) |
+| config | 0x5080000 | 0x200000 | read-only |
+| nothing | 0x5280000 | 0x1340000 | not used |
+| vendor | 0x65c0000 | 0x800000 | read-only |
+| reservearea | 0x6dc0000 | 0x240000 | read-only |
 
-`reservearea` is probably at 0x6dc0000 (a 128 MB chip whose usable part ends
-at 0x7000000, as on the retail DASAN). That is a guess. The stock kernel
-(`extracted/kernel.bin`, load address 0x80002000, symbols in
-`live/kallsyms.txt`) holds the answer. Places to start:
+- **Confirmed**: every size, and every offset up to `config`. The bootloader
+  computes them, and slot 2 and `yaffs` do follow each other: 56 MB. Older
+  notes had `vendor` at 0x5280000. That was wrong.
+- **Guess**: that the chip is 128 MB. The bootloader lays out `vendor` and
+  `reservearea` from the end of the usable flash (7/8 of the chip), so on a
+  256 MB chip they would be at 0xd5c0000 and 0xddc0000. The dump does not name
+  the chip. If the guess is wrong, the WiFi calibration is read from the wrong
+  place. No wrong place would be written.
 
-- strings: `reservearea` 0x808894e0, `tclinux_slave` 0x808894b0 and
-  0x80889724, `romfile` 0x8088979c, `yaffs` 0x8088980c
-- constant 0x240000 at 0x807ad288, 0x807af448, 0x8098fcc0, 0x809916b8,
-  0x809b2c60
-- constant 0x7000000 at 0x807ad8c4, 0x807af690, 0x8095dd54, 0x809b2518
-- 0x6dc0000, 0x5a80000 and 0x5280000 do not appear as constants
+### Bad-block management can write flash
 
-How the bootloader chooses a slot is not known yet.
+`econet,bmt` is on in our device tree, because the stock firmware and the
+bootloader use the same tables and the offsets above only hold through them.
+That driver **can write flash while the kernel starts**, before anything else
+and whatever the partitions say about read-only:
+
+- it can write its block map table again, in the reserve area at the end of
+  the chip (outside every partition), and it erases reserve blocks it does
+  not recognise;
+- if it finds no block map table, it builds a new one;
+- if it finds no factory bad-block table it stops. It never writes that one
+  (`econet,can-write-factory-bbt` is not set);
+- a block that fails can be moved to a reserve block, even by a read. That is
+  allowed only in our own kernel partition (`econet,enable-remap`).
+
+If it got the tables wrong, stock would suffer too. The table format matches
+the stock kernel's as far as the code shows (250 entries in the bad-block
+table, the 7/8 limit, the size of the reserve), and other EN7528 boards use
+the same driver. It has not been tried here. The image for the first test
+leaves the driver out, see [first-test.md](first-test.md).
+
+## Bootloader
+
+Confirmed from its code, and in the emulator:
+
+- It says "free bootbase": it unpacks the kernel to 0x80002000. OpenWrt's
+  kernel wants 0x80020000, so the small jump the JioFiber boards use
+  (`tclinux-free-bootbase-jump`) is needed.
+- **Slot choice**: one character at reservearea + 0x200000. `0` is slot 1,
+  `1` is slot 2, anything else counts as slot 1. The dumped unit has `0`.
+- **Checks**: the magic `HDR2`, the total length, and a CRC-32 over that
+  length after the header. No check of the model, the version or a signature
+  was seen on this path.
+- **Fallback**: when the chosen slot fails the check it boots the other one
+  and rewrites the character. It checks only what the header covers: in our
+  image that is the kernel, not the root filesystem. A kernel that starts and
+  then hangs does not fall back either.
+- **Load address** (header 0x7c) and kernel length (header 0x50): it uses
+  those of slot 1, even when it boots slot 2. So the compressed kernel in slot
+  2 must be smaller than the stock one in slot 1, 0x3de8be bytes, or the
+  unpacker overwrites its own input. The build stops at 3900 KB.
+- Console: 3 seconds to press a key. Commands include `jump`, `xmdm`, `flash`,
+  `imginfo`, `getbootflag`, `bootswap`, `memrl`, `ipaddr`. It has code that
+  asks for a login; whether this unit does is not known.
+- **TFTP, a trap**: it takes files by TFTP at 0x80020000. A file called
+  `tcboot.bin` or `tclinux.bin` is written to flash at once, over the
+  bootloader or slot 1. Any other name stays in memory.
+
+Its address by default is 192.168.1.1.
 
 ## Image format
 
-- Header `HDR2`, 0x100 bytes, model string `RH802W_DB_Hathway`, load address
-  0x80002000.
-- LZMA kernel: properties byte 0x5d, dictionary 0x800000. The compressed
-  kernel is 0x3de8be bytes in slot 1 and 0x3de8f1 in slot 2.
-- Stock root filesystem: squashfs with lzma, 0x9ae6b5 and 0x9ae705 bytes. The
-  stock image is about 13.6 MB of the 24 MB slot.
-- `TRX_LOADADDR := 0x80002000` with `tclinux-free-bootbase-jump`, as the
-  JioFiber boards use, is the closest recipe. Whether this bootloader needs
-  it, and whether it checks more of the header, is not known.
+- Header `HDR2`, 0x100 bytes, model `RH802W_DB_Hathway` (stock has a line end
+  after it, ours has not), load address 0x80002000.
+- LZMA kernel: 0x3de8be bytes in slot 1, 0x3de8f1 in slot 2.
+- Stock root filesystem: squashfs with lzma behind the kernel. Ours is in UBI.
+- Not looked at: what the stock web page checks when it takes an upgrade.
 
-## WiFi EEPROMs, in reservearea
+## Factory data
 
-| Chip | Offset |
+All confirmed:
+
+| What | Where |
 |---|---|
-| MT7603 (2.4 GHz) | 0x1c0000 |
-| MT7663 (5 GHz) | 0x4b000 |
+| MAC address | bootloader + 0x3fe48 |
+| MT7603 (2.4 GHz) EEPROM | reservearea + 0x1c0000 |
+| MT7663 (5 GHz) EEPROM | reservearea + 0x4b000 |
+
+Stock uses the address itself for the LAN and 2.4 GHz, and the next one for
+the WAN and 5 GHz. Ours does the same.
 
 ## Lamps and buttons
 
-GPIO numbers are confirmed (`userfs/led.conf` and the running driver).
-Polarity and lamp colours are not.
+The pins are confirmed (`led.conf` and the running driver). So is the
+polarity, from the driver's code: every lamp lights when its pin is low, and
+both buttons read low when pressed.
 
 | What | GPIO |
 |---|---|
 | Power lamp | 36 |
 | Internet lamp | 8 |
-| PON lamp (green) | 34 |
+| PON lamp | 34 |
 | LOS lamp | 32 |
 | USB lamps | 4, 6 |
 | WPS lamp | 7 |
@@ -81,17 +126,55 @@ Polarity and lamp colours are not.
 | WPS button | 30 |
 | **Laser transmit disable** | **16** |
 
-GPIO 16 is not a lamp. It switches the laser transmitter off. An image must
-never let the laser transmit by accident.
+Not known: the colours (Internet and PON are called green in our image because
+the shared lamp service looks for those names), which USB lamp belongs to which socket (ours is a
+guess), and where the LAN lamps are connected. Stock has no pins for them. The
+chip's own LAN lamp pins overlap the lamps above, so ours leaves them alone.
+
+## The laser, GPIO 16
+
+- From the code: `phy_tx_ctl(0)` in the stock fibre driver drives GPIO 16
+  high, `phy_tx_ctl(1)` drives it low. So **high should mean transmitter
+  off**. Nobody has measured it.
+- No code that drives it was found in the bootloader. So on a stock start the
+  pin should still be an input when the kernel starts. The first test checks
+  that.
+- Our image does not touch it. It keeps the state the bootloader leaves, and
+  the device tree reserves the pin, so no driver and no user program can ask
+  the GPIO driver for it. Driving it high would be the better lock once the
+  polarity has been measured; with the wrong polarity it would switch the
+  transmitter on.
+- No fibre driver is in the image. The Nokia's laser code is for a UX3320 and
+  must not be on this board. The chip here looks like an EN7570
+  (`7570_bob.conf`), which is a guess until a case is opened.
 
 ## Ports
 
-- 4 LAN ports, stock `eth0.1` to `eth0.4` on `br0`. The order against the
-  sockets on the case is not checked.
-- USB host is present. Its power GPIO is not known.
+- 4 LAN ports. The stock port map gives LAN 1 to 4 = switch ports 4 to 1.
+  That is confirmed; the match with the sockets on the case is not.
+- USB: **no power switch found** in the stock kernel. Ours sets none, so USB
+  may turn out to have no power.
 - No phone port seen: the VoIP lines in the stock settings are commented out.
 
-## Fibre
+## Memory
 
-GPON. The laser chip looks like an EN7570 (`7570_bob.conf`), not confirmed by
-opening the case. The Nokia's UX3320 laser code must not be on this board.
+256 MB. Stock uses only the first 240 MB, and so does ours.
+
+## What was checked on the first images (2026-12-23)
+
+On a PC, not on a router:
+
+- The header against the stock image: same magic, header length, model and
+  load address, and the CRC is right. Our length covers the 4 MB kernel part
+  only.
+- The compressed kernel is 0x39f25a bytes, 260 KB below the limit. The `.trx`
+  is 15,990,784 bytes in a slot of 25,165,824.
+- The device tree inside the kernel is the one from this repository.
+- No fibre, laser, phone or TR-069 package or kernel module in it.
+- In the emulator, the unit's own bootloader code starts it from slot 2, and
+  the kernel unpacks itself and is entered. With a damaged kernel in slot 2
+  the bootloader goes back to the stock slot 1 and sets its choice to `0`. The
+  image for memory also unpacks and is entered.
+
+The emulator stops at the kernel's first instruction. Flash, network, WiFi and
+everything else on the board are untested.

@@ -1,0 +1,6 @@
+# Richerlink RH802W: on top of configs/g2425g-test.diffconfig, minus the
+# packages of device.sh DROP_PACKAGES. ci/build.sh merges them.
+CONFIG_TARGET_econet_en7528_DEVICE_richerlink_rh802w=y
+CONFIG_TARGET_PREINIT_IP="192.168.1.1"
+CONFIG_PACKAGE_kmod-usb3=y
+CONFIG_PACKAGE_kmod-usb-ledtrig-usbport=y

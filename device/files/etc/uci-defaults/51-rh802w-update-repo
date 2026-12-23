@@ -1,0 +1,7 @@
+#!/bin/sh
+# Updates for this router come from its own repository. The shared UI's
+# default is the Nokia G-2425G's; a repository the owner set stays.
+[ "$(uci -q get cortex-update.settings.repo)" = "dtechterminal/g2425g-openwrt" ] || exit 0
+uci set cortex-update.settings.repo='dtechterminal/dttos-rh802w'
+uci commit cortex-update
+exit 0
