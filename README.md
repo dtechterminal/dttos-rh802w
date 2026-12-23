@@ -2,7 +2,9 @@
 
 Status: the first images build and pass the parent's image checks. **Nothing
 here has run on a router, and nothing may be flashed yet.** The next step is a
-start from memory on a second unit: [notes/first-test.md](notes/first-test.md).
+first test on a second unit: from memory with a serial console
+([notes/first-test.md](notes/first-test.md)), or without one
+([notes/going-back-to-stock.md](notes/going-back-to-stock.md)).
 
 What is confirmed and what is a guess: [notes/board-facts.md](notes/board-facts.md).
 
@@ -19,7 +21,8 @@ What is confirmed and what is a guess: [notes/board-facts.md](notes/board-facts.
 | Hardware NAT | off, never tried here |
 
 OpenWrt goes into slot 2 and the empty 32 MB behind it. The stock firmware in
-slot 1 is not touched.
+slot 1 is not touched. If a start of OpenWrt fails, the router is meant to go
+back to stock by itself.
 
 ## Build
 
@@ -35,6 +38,8 @@ repository holds only what is different on this router:
 | `device/device.sh` | its name, its images, the packages it must not have |
 | `device/openwrt-patches/` | the board itself, which OpenWrt does not have |
 | `device/diffconfig` | build settings on top of the shared ones |
+| `install/` | installs from the running stock firmware, no serial cable |
+| `tests/` | tests that run on a PC |
 | `device/files.drop`, `device/files/` | shared files that do not fit, and its own |
 | `parent.lock` | the parent commit it is built from |
 
@@ -66,7 +71,7 @@ Every partition was read twice and matched. Checksums: `SHA256SUMS`.
 ## Rules
 
 - The dumped unit is the owner's main internet. Do not reboot or flash it.
-- Port and test on a second unit, with a serial console.
+- Test on a second unit, best with a serial console.
 - No passwords, serial numbers, MAC addresses or WAN addresses in git.
 
 DTTOS is based on OpenWrt. OpenWrt is a registered trademark of Software

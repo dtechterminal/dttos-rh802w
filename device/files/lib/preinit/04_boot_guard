@@ -1,0 +1,3 @@
+# Before the other parts of preinit, so that a hang in any of them is caught.
+boot_guard() { start-stop-daemon -S -b -x /sbin/boot-guard -- run; }
+boot_hook_add preinit_main boot_guard

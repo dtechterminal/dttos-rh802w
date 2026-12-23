@@ -17,7 +17,8 @@ PROFILES="richerlink_rh802w"
 #   port has been seen on this board.
 DROP_PACKAGES='(kmod-)?g2425g-(gpon|omci|onu|optics|pon|sif|fxs|voice|cwmp|ims|dxs)[a-z0-9-]*|(kmod-)?en75xx-[a-z0-9-]+|asterisk[a-z0-9-]*|easycwmp|lib(opencore-amr|vo-amr)[a-z]*'
 
-# The .trx: kernel in the first 4 MB, UBI behind it. It is written linearly
+# The .trx: kernel in the first 4 MB, one block with the start mark
+# (rh802w-boot-guard), UBI behind it. It is written linearly
 # into slot 2 (stock tclinux_slave), so it must fit those 24 MB.
-TRX_UBI_AT=$((0x400000))
+TRX_UBI_AT=$((0x420000))
 TRX_MAX=$((0x1800000))

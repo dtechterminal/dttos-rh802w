@@ -20,7 +20,7 @@ SPI NAND, 2 KB pages, 128 KB blocks.
 | bootloader | 0x0 | 0x40000 | read-only |
 | romfile | 0x40000 | 0x40000 | read-only |
 | tclinux (slot 1) | 0x80000 | 0x1800000 | read-only, stock firmware stays |
-| tclinux_slave (slot 2) | 0x1880000 | 0x1800000 | kernel in the first 4 MB, then UBI |
+| tclinux_slave (slot 2) | 0x1880000 | 0x1800000 | kernel in the first 4 MB, one block with the start mark, then UBI |
 | yaffs | 0x3080000 | 0x2000000 | the rest of UBI (was empty) |
 | config | 0x5080000 | 0x200000 | read-only |
 | nothing | 0x5280000 | 0x1340000 | not used |
@@ -40,8 +40,8 @@ SPI NAND, 2 KB pages, 128 KB blocks.
 
 `econet,bmt` is on in our device tree, because the stock firmware and the
 bootloader use the same tables and the offsets above only hold through them.
-That driver **can write flash while the kernel starts**, before anything else
-and whatever the partitions say about read-only:
+Left alone, that driver **can write flash while the kernel starts**, before
+anything else and whatever the partitions say about read-only:
 
 - it can write its block map table again, in the reserve area at the end of
   the chip (outside every partition), and it erases reserve blocks it does
@@ -51,6 +51,11 @@ and whatever the partitions say about read-only:
   (`econet,can-write-factory-bbt` is not set);
 - a block that fails can be moved to a reserve block, even by a read. That is
   allowed only in our own kernel partition (`econet,enable-remap`).
+
+So our device tree sets `econet,bmt-no-init-write`, a property of our own: at
+the start the driver only reads the tables. When it finds no bad-block table
+there is no flash at all, the start fails and stock comes back. What is left is
+the last point, a block of ours that fails while in use.
 
 If it got the tables wrong, stock would suffer too. The table format matches
 the stock kernel's as far as the code shows (250 entries in the bad-block
@@ -73,7 +78,13 @@ Confirmed from its code, and in the emulator:
 - **Fallback**: when the chosen slot fails the check it boots the other one
   and rewrites the character. It checks only what the header covers: in our
   image that is the kernel, not the root filesystem. A kernel that starts and
-  then hangs does not fall back either.
+  then hangs does not fall back either. Our own stub does that:
+  [going-back-to-stock.md](going-back-to-stock.md).
+- **State at the jump**: it calls the kernel like a function, with interrupts
+  masked, caches on and its own code still whole in memory. It stops all
+  timers just before, and its flash code waits on timer 1: whoever calls that
+  code has to start the timer again.
+- The start character has a flash block of its own, with nothing else in it.
 - **Load address** (header 0x7c) and kernel length (header 0x50): it uses
   those of slot 1, even when it boots slot 2. So the compressed kernel in slot
   2 must be smaller than the stock one in slot 1, 0x3de8be bytes, or the
@@ -86,6 +97,12 @@ Confirmed from its code, and in the emulator:
   bootloader or slot 1. Any other name stays in memory.
 
 Its address by default is 192.168.1.1.
+
+## Stock's flash tool
+
+`/userfs/bin/mtd writeflash <file> <length> <offset> <partition>`, run on a
+copy of the dump, changes only the bytes asked for and keeps the rest of the
+block. Stock itself writes `reservearea` with it.
 
 ## Image format
 
@@ -160,21 +177,24 @@ chip's own LAN lamp pins overlap the lamps above, so ours leaves them alone.
 
 256 MB. Stock uses only the first 240 MB, and so does ours.
 
-## What was checked on the first images (2026-12-23)
+## What was checked on the images (2026-12-24)
 
 On a PC, not on a router:
 
 - The header against the stock image: same magic, header length, model and
   load address, and the CRC is right. Our length covers the 4 MB kernel part
-  only.
-- The compressed kernel is 0x39f25a bytes, 260 KB below the limit. The `.trx`
-  is 15,990,784 bytes in a slot of 25,165,824.
-- The device tree inside the kernel is the one from this repository.
+  only, not the start mark behind it.
+- The compressed kernel is 259 KB below the limit, and the `.trx` fits slot 2.
 - No fibre, laser, phone or TR-069 package or kernel module in it.
-- In the emulator, the unit's own bootloader code starts it from slot 2, and
-  the kernel unpacks itself and is entered. With a damaged kernel in slot 2
-  the bootloader goes back to the stock slot 1 and sets its choice to `0`. The
-  image for memory also unpacks and is entered.
+- In the emulator, the unit's own bootloader code starts it from slot 2: our
+  stub marks the start, and the kernel unpacks itself and is entered. A second
+  start without a good mark sets the choice to `0`, and the next one is stock.
+  With a damaged kernel the bootloader goes back to stock itself. The image for
+  memory also unpacks and is entered.
+- The installer, with the stock shell and flash tool on a copy of the dump: it
+  changes slot 2 and the one start character, nothing else. It refuses changed
+  dumps, another unit and a flash that does not take the writes.
 
-The emulator stops at the kernel's first instruction. Flash, network, WiFi and
-everything else on the board are untested.
+The emulator stops at the kernel's first instruction and has no real flash chip
+and no real watchdog. Flash, watchdog, network, WiFi and everything else on the
+board are untested.

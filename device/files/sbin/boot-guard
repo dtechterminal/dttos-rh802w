@@ -1,0 +1,159 @@
+#!/bin/sh
+# Richerlink RH802W: keep OpenWrt only while the router can be reached, else
+# the stock firmware comes back by itself. No serial cable needed.
+#
+# The stub in front of the kernel (rh802w-boot-guard.c in the OpenWrt patch)
+# starts OpenWrt only when the mark in the "bootmark" partition says TRY1
+# (just installed) or GOOD (worked last time), and changes it to USE1 or USE2
+# at once. Whatever goes wrong after that, the next start is stock, until
+# this script writes GOOD:
+#
+#   USE1  the first start after an install or upgrade: the LAN is up, SSH and
+#         the web server run, and a device on the LAN has answered
+#   USE2  later starts: an address and SSH or the web server are enough, so
+#         that a router nobody is connected to does not fall back
+#
+# both for SETTLE seconds in a row. After LIMIT seconds without that the
+# router restarts, into stock. So does switching it off and on before GOOD is
+# written: a way back to stock by hand.
+#
+#   boot-guard status   what the mark says
+#   boot-guard keep     write GOOD now
+#   boot-guard stock    the next start is stock
+#   boot-guard run      the watch, started by /lib/preinit/04_boot_guard
+
+LIMIT=${BOOT_GUARD_LIMIT:-600}
+SETTLE=${BOOT_GUARD_SETTLE:-60}
+STEP=${BOOT_GUARD_STEP:-10}
+PROC=${BOOT_GUARD_PROC:-/proc}
+PIDFILE=/tmp/boot-guard.pid
+TAG=RH802W-BOOT:
+
+log() {
+	echo "boot-guard: $*" >/dev/kmsg 2>/dev/null
+	logger -t boot-guard "$*" 2>/dev/null
+}
+
+mark_dev() {
+	sed -n 's/^\(mtd[0-9]*\):.*"bootmark"$/\1/p' "$PROC/mtd"
+}
+
+mark_read() {
+	local dev s
+
+	dev=$(mark_dev)
+	[ -n "$dev" ] || return 1
+	s=$(dd if="/dev/$dev" bs=16 count=1 2>/dev/null | tr -cd 'A-Z0-9:-')
+	case $s in "$TAG"????) echo "${s#"$TAG"}" ;; *) echo none ;; esac
+}
+
+mark_write() {
+	local i
+
+	for i in 1 2 3; do
+		printf '%s%s' "$TAG" "$1" | mtd -q write - bootmark 2>/dev/null
+		[ "$(mark_read)" = "$1" ] && return 0
+	done
+	return 1
+}
+
+lan_dev() {
+	local dev
+
+	dev=$(ubus call network.interface.lan status 2>/dev/null | jsonfilter -e '@.l3_device' 2>/dev/null)
+	echo "${dev:-br-lan}"
+}
+
+# a device on the LAN answers: both directions of the network work
+lan_answers() {
+	local dev ip
+
+	dev=$(lan_dev)
+	for ip in $(ip -4 neigh show dev "$dev" 2>/dev/null | cut -d' ' -f1 | head -n 8); do
+		ping -c 1 -W 1 "$ip" >/dev/null 2>&1
+	done
+	ip -4 neigh show dev "$dev" 2>/dev/null | grep -q ' REACHABLE'
+}
+
+healthy() {
+	if [ "$1" = USE1 ]; then
+		ip -4 -o addr show dev "$(lan_dev)" 2>/dev/null | grep -q ' inet ' &&
+			pidof dropbear >/dev/null && pidof uhttpd >/dev/null
+	else
+		ip -4 -o addr show scope global 2>/dev/null | grep -q ' inet ' &&
+			{ pidof dropbear >/dev/null || pidof uhttpd >/dev/null; }
+	fi
+}
+
+uptime_s() { cut -d. -f1 "$PROC/uptime"; }
+
+restart() {
+	log "$1: restarting into the stock firmware"
+	sync
+	reboot
+	sleep 60
+	echo b >"$PROC/sysrq-trigger"
+	sleep 15
+	echo c >"$PROC/sysrq-trigger"
+}
+
+run() {
+	local state ok=0 answered=
+
+	state=$(mark_read) || exit 0	# started from memory: no such partition
+	case $state in
+	USE1) answered=0 ;;
+	USE2) answered=1 ;;
+	*)
+		log "the mark says $state: the start stub did not do its work, no way back to stock"
+		exit 1
+		;;
+	esac
+	echo -1000 >"$PROC/self/oom_score_adj" 2>/dev/null
+	echo $$ >"$PIDFILE"
+	log "$state: stock comes back unless this start works out within $LIMIT s"
+
+	while :; do
+		sleep "$STEP" || sleep 1
+		if healthy "$state"; then ok=$((ok + STEP)); else ok=0; fi
+		[ "$answered" = 1 ] || { lan_answers && answered=1; }
+		if [ "$ok" -ge "$SETTLE" ] && [ "$answered" = 1 ]; then
+			if mark_write GOOD; then
+				log "this start works: OpenWrt stays"
+				rm -f "$PIDFILE"
+				exit 0
+			fi
+			log "cannot write the mark: the next start is stock"
+			exit 1
+		fi
+		[ "$(uptime_s)" -lt "$LIMIT" ] || { restart "not reachable for $LIMIT s"; exit 1; }
+	done
+}
+
+stop_watch() {
+	[ -f "$PIDFILE" ] && kill "$(cat "$PIDFILE")" 2>/dev/null
+	rm -f "$PIDFILE"
+}
+
+case $1 in
+run) run ;;
+keep)
+	mark_write GOOD || { echo "cannot write the mark" >&2; exit 1; }
+	stop_watch
+	echo "OpenWrt stays."
+	;;
+stock)
+	stop_watch
+	mark_write STOP || { echo "cannot write the mark" >&2; exit 1; }
+	echo "The next start is the stock firmware. To get OpenWrt back it has to be installed again."
+	;;
+status)
+	case $(mark_read) in
+	GOOD) echo "OpenWrt works and stays. If a start fails, stock comes back." ;;
+	USE1 | USE2) echo "Trial: stock comes back unless this start works out. boot-guard keep ends it." ;;
+	STOP) echo "The next start is the stock firmware." ;;
+	*) echo "No usable mark: $(mark_read)"; exit 1 ;;
+	esac
+	;;
+*) echo "usage: boot-guard status|keep|stock" >&2; exit 1 ;;
+esac

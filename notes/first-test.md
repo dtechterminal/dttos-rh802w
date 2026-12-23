@@ -4,6 +4,9 @@
 owner's main internet connection. Stop at the first step that does not go as
 written.
 
+Without a serial cable this test is not possible. The other way, with more
+risk: [going-back-to-stock.md](going-back-to-stock.md).
+
 You need: a second RH802W, a USB serial adapter with **3.3 V** levels, a PC on
 a LAN port, and for step 3 an optical power meter. Leave the fibre unplugged
 and the cap on the socket all the time.
@@ -93,12 +96,16 @@ The emulator says this works. It does not know the hardware.
 
 ## 6. Only after all of that
 
-Slot 2 comes next, and it is the owner's decision. Open before then:
+Slot 2 comes next, and it is the owner's decision. How to write it from the
+running stock firmware, and how the router goes back to stock by itself when a
+start fails: [going-back-to-stock.md](going-back-to-stock.md). With the serial
+console connected, look for `boot guard:` in the bootloader's output, and for
+`boot-guard` in OpenWrt's log.
 
-- how to write the image to slot 2. The bootloader's TFTP writes slot 1, so
-  not that way. Best from the running stock firmware, into `tclinux_slave`;
-- the first start with `econet,bmt`, which can write the bad-block tables;
-- going back: `bootswap` on the serial console. OpenWrt cannot switch by
-  itself, because `reservearea` is read-only.
-- stock still knows slot 2 as its own: an upgrade from its web page would
+- The first start with `econet,bmt`: it should only read the bad-block tables.
+  Look for `en75_bmt` in the log.
+- Test the way back too: `boot-guard stock` and a restart, then a second
+  install that is switched off after 20 seconds.
+- `bootswap` on the serial console still changes the slot by hand.
+- Stock still knows slot 2 as its own: an upgrade from its web page would
   write over OpenWrt.

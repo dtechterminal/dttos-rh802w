@@ -11,6 +11,11 @@ stock firmware in slot 1, the bootloader and the factory data are
 read-only. The initramfs image has its own device tree and does not write
 flash. GPIO 16, the laser's transmit disable, is reserved.
 
+A stub in front of the kernel (rh802w-boot-guard) arms the watchdog and
+goes back to the stock slot by itself when the last start did not work. The
+bad block tables, shared with the bootloader and the stock firmware, are
+only read when the kernel starts (econet,bmt-no-init-write).
+
 Written from a dump of the stock firmware. Not tested on a router.
 
 Co-Authored-By: Claude Code <noreply@anthropic.com>
@@ -18,13 +23,18 @@ Co-Authored-By: Claude Code <noreply@anthropic.com>
  .../econet/base-files/etc/board.d/01_leds     |   5 +
  .../econet/base-files/etc/board.d/02_network  |   3 +-
  .../econet/base-files/lib/upgrade/platform.sh |  12 +-
- .../linux/econet/base-files/sbin/en75_chboot  |  14 +
- .../dts/en7528_richerlink_rh802w-ram.dts      |  25 ++
- .../econet/dts/en7528_richerlink_rh802w.dts   | 289 ++++++++++++++++++
- target/linux/econet/image/en7528.mk           |  29 ++
- 7 files changed, 375 insertions(+), 2 deletions(-)
+ .../linux/econet/base-files/sbin/en75_chboot  |   9 +
+ .../dts/en7528_richerlink_rh802w-ram.dts      |  27 ++
+ .../econet/dts/en7528_richerlink_rh802w.dts   | 322 ++++++++++++++++++
+ .../econet/files/drivers/mtd/nand/en75_bmt.c  |  21 +-
+ target/linux/econet/image/en7528.mk           |  55 +++
+ target/linux/econet/image/rh802w-boot-guard.c | 159 +++++++++
+ ...903-snand-give-up-without-usable-bmt.patch |  23 ++
+ 10 files changed, 631 insertions(+), 5 deletions(-)
  create mode 100644 target/linux/econet/dts/en7528_richerlink_rh802w-ram.dts
  create mode 100644 target/linux/econet/dts/en7528_richerlink_rh802w.dts
+ create mode 100644 target/linux/econet/image/rh802w-boot-guard.c
+ create mode 100644 target/linux/econet/patches-6.18/903-snand-give-up-without-usable-bmt.patch
 
 diff --git a/target/linux/econet/base-files/etc/board.d/01_leds b/target/linux/econet/base-files/etc/board.d/01_leds
 index 6df2b78..0abbb35 100644
@@ -87,36 +97,31 @@ index bbe5cf3..8917c38 100644
  		nand_do_upgrade "$1"
  		;;
 diff --git a/target/linux/econet/base-files/sbin/en75_chboot b/target/linux/econet/base-files/sbin/en75_chboot
-index 165a3eb..2873beb 100755
+index 165a3eb..9393db4 100755
 --- a/target/linux/econet/base-files/sbin/en75_chboot
 +++ b/target/linux/econet/base-files/sbin/en75_chboot
-@@ -173,6 +173,20 @@ main() {
+@@ -173,6 +173,15 @@ main() {
          code_openwrt=30
          code_factory=31
          ;;
 +    richerlink,rh802w)
-+        # OpenWrt is in slot 2 here, the factory firmware in slot 1
-+        part=$(part_named '"reservearea"')
-+        offset_blocks=16
-+        block_size=$((1024 * 128))
-+        code_offset=0
-+        code_openwrt=31
-+        code_factory=30
-+        if [ -n "$1" ]; then
-+            echo "reservearea is read-only on this board."
-+            echo "Use the bootloader's bootswap command on the serial console."
-+            exit 1
-+        fi
++        # The flag stays on OpenWrt's slot (2). The stub in front of the
++        # kernel goes back to stock by a mark of its own.
++        case "$1" in
++        factory) exec /sbin/boot-guard stock ;;
++        openwrt) exec /sbin/boot-guard keep ;;
++        *) exec /sbin/boot-guard status ;;
++        esac
 +        ;;
      chinamobile,gs3101)
          part=$(part_named '"reservearea"')
          offset_blocks=12
 diff --git a/target/linux/econet/dts/en7528_richerlink_rh802w-ram.dts b/target/linux/econet/dts/en7528_richerlink_rh802w-ram.dts
 new file mode 100644
-index 0000000..5ab41aa
+index 0000000..6ccbe19
 --- /dev/null
 +++ b/target/linux/econet/dts/en7528_richerlink_rh802w-ram.dts
-@@ -0,0 +1,25 @@
+@@ -0,0 +1,27 @@
 +// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
 +
 +#include "en7528_richerlink_rh802w.dts"
@@ -130,6 +135,7 @@ index 0000000..5ab41aa
 + */
 +
 +/delete-node/ &slot2_ubi;
++/delete-node/ &slot2_mark;
 +
 +&slot2_kernel {
 +	label = "tclinux_slave";
@@ -141,13 +147,14 @@ index 0000000..5ab41aa
 +&nand {
 +	/delete-property/ econet,bmt;
 +	/delete-property/ econet,bbt-table-size;
++	/delete-property/ econet,bmt-no-init-write;
 +};
 diff --git a/target/linux/econet/dts/en7528_richerlink_rh802w.dts b/target/linux/econet/dts/en7528_richerlink_rh802w.dts
 new file mode 100644
-index 0000000..35eee84
+index 0000000..ac8e06f
 --- /dev/null
 +++ b/target/linux/econet/dts/en7528_richerlink_rh802w.dts
-@@ -0,0 +1,289 @@
+@@ -0,0 +1,322 @@
 +// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
 +/dts-v1/;
 +
@@ -190,6 +197,27 @@ index 0000000..35eee84
 +
 +	chosen {
 +		stdout-path = "/serial@1fbf0000:115200";
++		/*
++		 * The boot stub leaves the watchdog running and the kernel
++		 * feeds it only until then: if init has not taken it over
++		 * after this many seconds, the router resets.
++		 */
++		bootargs = "watchdog.open_timeout=120";
++	};
++
++	/* The timer/watchdog block ticks at half this rate: 112.5 MHz. */
++	wdt_bus_clk: wdt-bus-clock {
++		compatible = "fixed-clock";
++		#clock-cells = <0>;
++		clock-frequency = <225000000>;
++	};
++
++	/* Armed by rh802w-boot-guard before the kernel runs, taken over here */
++	watchdog@1fbf0100 {
++		compatible = "econet,en7528-wdt";
++		reg = <0x1fbf0100 0x40>;
++		clocks = <&wdt_bus_clk>;
++		clock-names = "bus";
 +	};
 +
 +	/*
@@ -347,6 +375,8 @@ index 0000000..35eee84
 +	status = "okay";
 +	econet,bmt;
 +	econet,bbt-table-size = <250>;
++	/* stock and the bootloader live off the same tables: use, not repair */
++	econet,bmt-no-init-write;
 +
 +	partitions {
 +		compatible = "fixed-partitions";
@@ -384,17 +414,27 @@ index 0000000..35eee84
 +			read-only;
 +		};
 +
-+		/* slot 2: stock "tclinux_slave", 0x1880000 + 0x1800000 */
++		/*
++		 * Slot 2: stock "tclinux_slave", 0x1880000 + 0x1800000. The
++		 * kernel has 4 MiB, the last block here is the start mark. It
++		 * is part of the image and also a partition of its own, which
++		 * overlaps on purpose.
++		 */
 +		slot2_kernel: partition@1880000 {
 +			label = "tclinux_kernel";
-+			reg = <0x1880000 0x400000>;
++			reg = <0x1880000 0x420000>;
 +			econet,enable-remap;
 +		};
 +
++		slot2_mark: partition@1c80000 {
++			label = "bootmark";
++			reg = <0x1c80000 0x20000>;
++		};
++
 +		/* the rest of slot 2 and the stock "yaffs" partition */
-+		slot2_ubi: partition@1c80000 {
++		slot2_ubi: partition@1ca0000 {
 +			label = "ubi";
-+			reg = <0x1c80000 0x3400000>;
++			reg = <0x1ca0000 0x33e0000>;
 +		};
 +
 +		partition@5080000 {
@@ -437,11 +477,50 @@ index 0000000..35eee84
 +		};
 +	};
 +};
+diff --git a/target/linux/econet/files/drivers/mtd/nand/en75_bmt.c b/target/linux/econet/files/drivers/mtd/nand/en75_bmt.c
+index 14dfe05..cf9f052 100644
+--- a/target/linux/econet/files/drivers/mtd/nand/en75_bmt.c
++++ b/target/linux/econet/files/drivers/mtd/nand/en75_bmt.c
+@@ -160,6 +160,7 @@ const char *name_factory_badblocks	= "econet,factory-badblocks";
+ const char *name_enable_remap		= "econet,enable-remap";
+ const char *name_assert_reserve_size	= "econet,assert-reserve-size";
+ const char *name_bbt_table_size	= "econet,bbt-table-size";
++const char *name_no_init_write		= "econet,bmt-no-init-write";
+ 
+ /* To promote readability, most functions must have their inputs passed in. */
+ #define bmtd dont_directly_reference_mtk_bmtd
+@@ -1365,9 +1366,23 @@ static int pub_init(struct device_node *np)
+ 	int ret;
+ 
+ 	ret = w_init(&en75_bmt_m, np);
+-	if (!ret)
+-		w_sync_tables(&en75_bmt_m);
+-	return ret;
++	if (ret)
++		return ret;
++
++	/*
++	 * Boards that share the tables with a vendor firmware we must be able
++	 * to go back to: only read them here. What differs from flash stays
++	 * dirty and is written when a block has to be remapped.
++	 */
++	if (of_property_read_bool(np, name_no_init_write)) {
++		if (en75_bmt_m.bmt_dirty)
++			pr_info("%s: %s: not writing the BMT\n",
++				log_pfx, name_no_init_write);
++		return 0;
++	}
++
++	w_sync_tables(&en75_bmt_m);
++	return 0;
+ }
+ 
+ /*
 diff --git a/target/linux/econet/image/en7528.mk b/target/linux/econet/image/en7528.mk
-index 1b75470..5785e5c 100644
+index 1b75470..d0c67ee 100644
 --- a/target/linux/econet/image/en7528.mk
 +++ b/target/linux/econet/image/en7528.mk
-@@ -94,3 +94,32 @@ define Device/nokia_g-2425g
+@@ -94,3 +94,58 @@ define Device/nokia_g-2425g
      kmod-usb3 kmod-usb-ledtrig-usbport kmod-ramoops
  endef
  TARGET_DEVICES += nokia_g-2425g
@@ -451,12 +530,37 @@ index 1b75470..5785e5c 100644
 +	cat $(KDIR)/image-$(lastword $(DEVICE_DTS)).dtb >> $@
 +endef
 +
++# RH802W: the stub in front of the kernel (instead of the plain jump) that goes
++# back to the stock slot when the last start did not work.
++define Build/rh802w-boot-guard
++	$(TARGET_CROSS)gcc -Os -Wall -Werror -EL -mips32r2 -msoft-float \
++		-mno-abicalls -fno-pic -G0 -ffreestanding -fno-toplevel-reorder \
++		-nostdlib -static -Wl,-Ttext=0x80002000,-e,_start,--build-id=none \
++		-o $@.guard.elf rh802w-boot-guard.c
++	$(TARGET_CROSS)objcopy -O binary -j .text -j .rodata $@.guard.elf $@.guard
++	[ $$(stat -c %s $@.guard) -le 4096 ]
++	dd if=$@.guard of=$@.new bs=122880 conv=sync
++	cat $@ >> $@.new
++	mv $@.new $@
++	rm -f $@.guard $@.guard.elf
++endef
++
++# RH802W: the flash block behind the kernel with the mark "just installed"
++define Build/rh802w-boot-mark
++	{ printf 'RH802W-BOOT:TRY1'; \
++		head -c 131056 /dev/zero | tr '\0' '\377'; } >> $@
++endef
++
 +# Richerlink RH802W, installed in stock slot 2 (24 MiB); its UBI goes on into
 +# the empty partition behind the slot. The stock firmware stays in slot 1.
 +#
 +# The bootloader takes the kernel length from slot 1 even when it boots slot
 +# 2, and puts its LZMA work area that far behind the start of the compressed
 +# kernel. So ours must be smaller than the stock one (0x3de8be bytes).
++#
++# The 4 MiB of the kernel are followed by the block with the start mark, see
++# rh802w-boot-guard.c. It is part of the kernel image, so every install and
++# every upgrade begins with a trial.
 +#
 +# The initramfs image is for a first test from memory: loaded at 0x80020000
 +# and started there. vmlinuz unpacks to 0x81000000 and must end before that.
@@ -466,14 +570,206 @@ index 1b75470..5785e5c 100644
 +  DEVICE_MODEL := RH802W
 +  DEVICE_DTS := en7528_richerlink_rh802w en7528_richerlink_rh802w-ram
 +  FACTORY_SIZE := 24m
++  KERNEL_SIZE := 4224k
 +  TRX_MODEL := RH802W_DB_Hathway
 +  TRX_LOADADDR := 0x80002000
-+  KERNEL := kernel-bin | append-dtb | tclinux-free-bootbase-jump | lzma | \
-+    check-size 3900k | kernel-trx
++  KERNEL := kernel-bin | append-dtb | rh802w-boot-guard | lzma | \
++    check-size 3900k | kernel-trx | rh802w-boot-mark
 +  KERNEL_INITRAMFS := kernel-bin | append-ram-dtb | check-size 15m
 +  DEVICE_PACKAGES := kmod-usb3 kmod-mt7603 kmod-mt7615e kmod-mt7663-firmware-ap
 +endef
 +TARGET_DEVICES += richerlink_rh802w
--- 
-2.56.1
-
+diff --git a/target/linux/econet/image/rh802w-boot-guard.c b/target/linux/econet/image/rh802w-boot-guard.c
+new file mode 100644
+index 0000000..a5c08fe
+--- /dev/null
++++ b/target/linux/econet/image/rh802w-boot-guard.c
+@@ -0,0 +1,159 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * Richerlink RH802W: start OpenWrt only while it is known to work, and go
++ * back to the stock firmware in slot 1 by itself when it is not.
++ *
++ * The bootloader unpacks slot 2 to 0x80002000 and calls it; this is what
++ * sits there, with the kernel behind it at 0x80020000. The bootloader is
++ * still whole in memory, so its own flash routines are used here.
++ *
++ * The mark is the first 16 bytes of the flash block behind the kernel (4 MB
++ * into slot 2, not covered by the image's checksum):
++ *
++ *   TRY1  just installed          -> becomes USE1, OpenWrt starts
++ *   GOOD  worked last time        -> becomes USE2, OpenWrt starts
++ *   USE1, USE2, anything else     -> the last start did not end well: tell
++ *                                    the bootloader to use slot 1, reset
++ *
++ * Linux writes GOOD once the router can be reached (/sbin/boot-guard). The
++ * hardware watchdog runs from here on, so a kernel that hangs ends in a
++ * reset, and that ends in stock.
++ *
++ * The addresses are those of the one bootloader we have seen. Its code is
++ * summed up first; with another one nothing of it is called, and there is no
++ * way back but the watchdog. install/prepare.py refuses such a router.
++ */
++/*
++ * First in the image (-fno-toplevel-reorder). a0-a3 of the bootloader go on
++ * to the kernel.
++ */
++__asm__(
++"	.text\n"
++"	.set	push\n"
++"	.set	noreorder\n"
++"	.globl	_start\n"
++"_start:\n"
++"	addiu	$sp, $sp, -40\n"
++"	sw	$a0, 16($sp)\n"
++"	sw	$a1, 20($sp)\n"
++"	sw	$a2, 24($sp)\n"
++"	sw	$a3, 28($sp)\n"
++"	sw	$ra, 32($sp)\n"
++"	jal	guard\n"
++"	nop\n"
++"	lw	$a0, 16($sp)\n"
++"	lw	$a1, 20($sp)\n"
++"	lw	$a2, 24($sp)\n"
++"	lw	$a3, 28($sp)\n"
++"	lw	$ra, 32($sp)\n"
++"	lui	$t0, 0x8002\n"
++"	jr	$t0\n"
++"	addiu	$sp, $sp, 40\n"
++"	.set	pop\n");
++
++typedef unsigned int u32;
++typedef unsigned char u8;
++
++#define REG(a)		(*(volatile u32 *)(a))
++#define TIMER_CTL	REG(0xbfbf0100)
++#define  T1_ENABLE	(1u << 1)
++#define  T5_ENABLE	(1u << 5)
++#define  WDT_ENABLE	(1u << 25)
++#define T5_LOAD		REG(0xbfbf012c)
++#define WDT_RELOAD	REG(0xbfbf0138)
++#define WDT_30S		0xc92a69c0u	/* 30 s at 112.5 MHz, stock's value */
++#define WDT_NOW		1000u		/* what the bootloader resets with */
++
++#define LDR_TEXT	((const u32 *)0x83fb8000)
++#define LDR_TEXT_END	((const u32 *)0x83fd8400)
++#define LDR_SUM		0x37eedc55u
++
++#define ldr_printf	((int (*)(const char *, ...))0x83fbd010)
++#define ldr_set_slot	((int (*)(int))0x83fb9060)
++#define ldr_flag_offset	((u32 (*)(void))0x83fbed48)
++#define ldr_read	((int (*)(u32 off, u32 len, u32 *done, void *buf))0x83fbe550)
++/* reads the block, erases it, writes it back with the change */
++#define ldr_update	((int (*)(u32 off, u32 len, const void *buf))0x83fbe7a4)
++
++#define SLOT2		0x1880000u
++#define MARK		(SLOT2 + 0x400000u)
++
++static const char tag[] = "RH802W-BOOT:";
++
++static int same(const u8 *a, const char *b, int n)
++{
++	while (n--)
++		if (*a++ != (u8)*b++)
++			return 0;
++	return 1;
++}
++
++static u32 ldr_sum(void)
++{
++	const u32 *p;
++	u32 s = 0;
++
++	for (p = LDR_TEXT; p < LDR_TEXT_END; p++)
++		s = ((s << 1) | (s >> 31)) + *p;
++	return s;
++}
++
++static int mark_is(u8 *buf, const char *state)
++{
++	u32 done = 0;
++	int i;
++
++	for (i = 0; i < 16; i++)
++		buf[i] = 0;
++	if (ldr_read(MARK, 16, &done, buf) || !same(buf, tag, 12))
++		return 0;
++	return !state || same(buf + 12, state, 4);
++}
++
++static void to_stock(void)
++{
++	static const u32 zero;
++	u32 done = 0;
++	u8 flag = '1';
++
++	ldr_printf("boot guard: the last start did not work, back to slot 1\n");
++	ldr_set_slot(0);
++	/* no luck: spoil our header, then the bootloader falls back itself */
++	if (ldr_read(ldr_flag_offset(), 1, &done, &flag) || flag == '1')
++		ldr_update(SLOT2, 4, &zero);
++
++	T5_LOAD = WDT_NOW;
++	WDT_RELOAD = 1;
++	for (;;)
++		;
++}
++
++void guard(void);
++void guard(void)
++{
++	const char *next = 0;
++	u8 buf[16];
++
++	/*
++	 * The bootloader stops all timers before it jumps. Its flash code
++	 * waits on timer 1, whose period is still set, so start it again.
++	 */
++	T5_LOAD = WDT_30S;
++	TIMER_CTL = WDT_ENABLE | T5_ENABLE | T1_ENABLE;
++	WDT_RELOAD = 1;
++
++	if (ldr_sum() == LDR_SUM) {
++		if (mark_is(buf, 0)) {
++			if (same(buf + 12, "TRY1", 4))
++				next = "USE1";
++			else if (same(buf + 12, "GOOD", 4))
++				next = "USE2";
++		}
++		if (!next || ldr_update(MARK + 12, 4, next) ||
++		    !mark_is(buf, next))
++			to_stock();
++	}
++
++	TIMER_CTL = WDT_ENABLE | T5_ENABLE;
++	WDT_RELOAD = 1;
++}
+diff --git a/target/linux/econet/patches-6.18/903-snand-give-up-without-usable-bmt.patch b/target/linux/econet/patches-6.18/903-snand-give-up-without-usable-bmt.patch
+new file mode 100644
+index 0000000..ffec52e
+--- /dev/null
++++ b/target/linux/econet/patches-6.18/903-snand-give-up-without-usable-bmt.patch
+@@ -0,0 +1,23 @@
++Subject: spinand: no flash when the shared bad block tables cannot be read
++
++With econet,bmt-no-init-write the block tables belong to a vendor firmware
++we must be able to go back to. Without them the offsets may be wrong, so do
++not register the flash at all, instead of going on with physical offsets.
++Other boards keep the old behaviour.
++
++--- a/drivers/mtd/nand/spi/core.c
+++++ b/drivers/mtd/nand/spi/core.c
++@@ -1746,7 +1746,12 @@ static int spinand_probe(struct spi_mem
++ 	if (ret)
++ 		return ret;
++ 
++-	mtk_bmt_attach(mtd);
+++	ret = mtk_bmt_attach(mtd);
+++	if (ret && of_property_read_bool(mem->spi->dev.of_node,
+++					 "econet,bmt-no-init-write")) {
+++		dev_err(&mem->spi->dev, "no usable block tables: %d\n", ret);
+++		goto err_spinand_cleanup;
+++	}
++ 	ret = mtd_device_register(mtd, NULL, 0);
++ 	if (ret)
++ 		goto err_spinand_cleanup;
