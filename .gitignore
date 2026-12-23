@@ -1,0 +1,7 @@
+# router dumps: hold passwords, serial numbers and keys. Never commit.
+backups/
+images/
+openwrt/
+*.bin
+*.core
+*.log
