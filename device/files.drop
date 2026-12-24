@@ -8,11 +8,13 @@ sbin/g2425g-deadman
 etc/init.d/g2425g-bootcount
 etc/rc.d/S99g2425g-bootcount
 lib/g2425g/bootflag.sh
+# the web UI's slot backend for those flags: rh802w-slot.uc here
 usr/share/rpcd/ucode/g2425g-slot.uc
 usr/share/rpcd/acl.d/g2425g-slot.json
 etc/uci-defaults/99-g2425g-slotb-test
 # WiFi calibration: here the device tree reads it straight from "reservearea"
 lib/g2425g/wifi-cal.sh
 lib/preinit/82_g2425g_wifi_cal
-# reads the country's home from g2425g-voice, which is not in this image
+# reads the country's home from g2425g-voice, which is not in this image:
+# 94-rh802w-country does it here
 etc/uci-defaults/94-g2425g-country
