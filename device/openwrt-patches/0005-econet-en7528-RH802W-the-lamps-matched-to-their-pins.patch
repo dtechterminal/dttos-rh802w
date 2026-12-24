@@ -1,0 +1,167 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: dttos <dttos@localhost>
+Date: Fri, 25 Dec 2026 04:05:01 +0530
+Subject: [PATCH] econet: en7528: RH802W: the lamps, matched to their pins with
+ a camera
+
+LAN1 and LAN2 were lit for good: they hang on the LED pins of the switch
+PHYs behind the two sockets, which nothing had set up. The 2.4G lamp was
+inverted, the 5G one is on the radio's LED pin 1, and the pin called WPS
+is the red half of the 5G lamp. There is one USB lamp, GPIO 6.
+---
+ .../econet/base-files/etc/board.d/01_leds     |  9 ++-
+ .../econet/dts/en7528_richerlink_rh802w.dts   | 75 ++++++++++++++++---
+ 2 files changed, 69 insertions(+), 15 deletions(-)
+
+diff --git a/target/linux/econet/base-files/etc/board.d/01_leds b/target/linux/econet/base-files/etc/board.d/01_leds
+index 0abbb35..b9d56d3 100644
+--- a/target/linux/econet/base-files/etc/board.d/01_leds
++++ b/target/linux/econet/base-files/etc/board.d/01_leds
+@@ -47,9 +47,12 @@ nokia,g-2425g)
+ 	ucidef_set_led_wlan "wlan5g" "WLAN 5G" "mt76-phy1" "phy1tpt"
+ 	;;
+ richerlink,rh802w)
+-	# Which lamp belongs to which socket is a guess.
+-	ucidef_set_led_usbport "usb1" "USB 1" ":usb-1" "usb1-port1" "usb2-port1"
+-	ucidef_set_led_usbport "usb2" "USB 2" ":usb-2" "usb1-port2"
++	ucidef_set_led_netdev "lan1" "LAN 1" "mt7530-0:0c:green:lan-1" "lan1" "link tx rx"
++	ucidef_set_led_netdev "lan2" "LAN 2" "mt7530-0:0b:green:lan-2" "lan2" "link tx rx"
++	ucidef_set_led_usbport "usb" "USB" "green:usb" "usb1-port1" "usb2-port1" "usb1-port2"
++	# PON, LOS and NET follow the fibre and the routes: g2425g-leds
++	ucidef_set_led_wlan "wlan2g" "WiFi 2.4 GHz" "mt76-phy0" "phy0tpt"
++	ucidef_set_led_wlan "wlan5g" "WiFi 5 GHz" "mt76-phy1" "phy1tpt"
+ 	;;
+ esac
+ 
+diff --git a/target/linux/econet/dts/en7528_richerlink_rh802w.dts b/target/linux/econet/dts/en7528_richerlink_rh802w.dts
+index b23f95a..2677c76 100644
+--- a/target/linux/econet/dts/en7528_richerlink_rh802w.dts
++++ b/target/linux/econet/dts/en7528_richerlink_rh802w.dts
+@@ -93,13 +93,16 @@
+ 	};
+ 
+ 	/*
+-	 * The pins and their polarity are from the stock LED driver. The
+-	 * colours are not in it: two are assumed, the names userspace expects.
++	 * Each lamp was lit alone in front of a camera (2026-12-25). From the
++	 * top: PWR PON LOS NET LAN1 LAN2 - - 2.4G 5G USB -. The unnamed ones
++	 * stay dark, as does the pin stock calls the first USB lamp (GPIO 4).
++	 * LAN1, LAN2, 2.4G and 5G hang on the PHYs and the radios, below.
+ 	 */
+ 	leds {
+ 		compatible = "gpio-leds";
+ 
+ 		led_power: led-power {
++			color = <LED_COLOR_ID_GREEN>;
+ 			function = LED_FUNCTION_POWER;
+ 			gpios = <&pinctrl 36 GPIO_ACTIVE_LOW>;
+ 			default-state = "on";
+@@ -118,23 +121,20 @@
+ 		};
+ 
+ 		led-los {
++			color = <LED_COLOR_ID_RED>;
+ 			function = "los";
+ 			gpios = <&pinctrl 32 GPIO_ACTIVE_LOW>;
+ 		};
+ 
+-		led-usb-1 {
+-			function = LED_FUNCTION_USB;
+-			function-enumerator = <1>;
+-			gpios = <&pinctrl 4 GPIO_ACTIVE_LOW>;
+-		};
+-
+-		led-usb-2 {
++		led-usb {
++			color = <LED_COLOR_ID_GREEN>;
+ 			function = LED_FUNCTION_USB;
+-			function-enumerator = <2>;
+ 			gpios = <&pinctrl 6 GPIO_ACTIVE_LOW>;
+ 		};
+ 
++		/* the red half of the 5G lamp */
+ 		led-wps {
++			color = <LED_COLOR_ID_RED>;
+ 			function = LED_FUNCTION_WPS;
+ 			gpios = <&pinctrl 7 GPIO_ACTIVE_LOW>;
+ 		};
+@@ -181,12 +181,52 @@
+ 			groups = "pon";
+ 		};
+ 	};
++
++	gswp3_led1_pins: gswp3-led1-pins {
++		mux {
++			function = "phy3_led1";
++			groups = "gpio35";
++		};
++	};
++
++	gswp4_led1_pins: gswp4-led1-pins {
++		mux {
++			function = "phy4_led1";
++			groups = "gpio37";
++		};
++	};
++};
++
++/* LAN2 and LAN1. The other GPHY LED pins are lamps, a button or unused. */
++&gsw_phy3 {
++	pinctrl-names = "gbe-led";
++	pinctrl-0 = <&gswp3_led1_pins>;
++};
++
++&gsw_phy4 {
++	pinctrl-names = "gbe-led";
++	pinctrl-0 = <&gswp4_led1_pins>;
++};
++
++&gsw_phy3_led1 {
++	color = <LED_COLOR_ID_GREEN>;
++	function = LED_FUNCTION_LAN;
++	function-enumerator = <2>;
++	active-low;
++	status = "okay";
++};
++
++&gsw_phy4_led1 {
++	color = <LED_COLOR_ID_GREEN>;
++	function = LED_FUNCTION_LAN;
++	function-enumerator = <1>;
++	active-low;
++	status = "okay";
+ };
+ 
+ /*
+  * No USB power switch was found in the stock kernel, so there is no
+- * vbus-supply here. The GPHY LED pins (GPIO30-37) are lamps and a button on
+- * this board: leave them GPIOs.
++ * vbus-supply here.
+  */
+ &usb {
+ 	status = "okay";
+@@ -210,6 +250,11 @@
+ 		nvmem-cells = <&macaddr_bl 0>, <&eeprom_reservearea_1c0000>;
+ 		nvmem-cell-names = "mac-address", "eeprom";
+ 		ieee80211-freq-limit = <2400000 2500000>;
++
++		/* 2.4G, on the chip's LED pin 0 */
++		led {
++			led-active-low;
++		};
+ 	};
+ };
+ 
+@@ -223,6 +268,12 @@
+ 		nvmem-cells = <&macaddr_bl 1>, <&eeprom_reservearea_4b000>;
+ 		nvmem-cell-names = "mac-address", "eeprom";
+ 		ieee80211-freq-limit = <5000000 6000000>;
++
++		/* 5G, on the chip's LED pin 1 */
++		led {
++			led-sources = <1>;
++			led-active-low;
++		};
+ 	};
+ };
+ 

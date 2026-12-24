@@ -26,7 +26,7 @@ the same chip. This table changes with every step.
 | LAN, 2 × 1 Gbit/s | ✅ | both sockets carry traffic: LAN 2 the home network, LAN 1 the bridge to the fibre |
 | WiFi 2.4 and 5 GHz | ✅ | a laptop joined both (WPA2). 2.4 GHz about 50 Mbit/s, 5 GHz close to the router: 616 Mbit/s to it, at least 340 from it. From further away 110 to 210 |
 | Web UI | 🧪 | its pages open without an error (23 looked at); few settings changed through it yet |
-| Firmware page: slots, keep OpenWrt, return to stock | 🧪 | the part behind it answers on the router |
+| Firmware page: slots, keep OpenWrt, return to stock | 🧪 | "Return to stock" pressed on 2026-12-25: the router restarted into the stock firmware. "Keep OpenWrt" is not pressed yet, only the command behind it was used |
 | WireGuard | ✅ | 91 Mbit/s down, 112 up for a client on the LAN |
 | Ad blocking, encrypted DNS | ✅ | for the router and a client; 49,827 names blocked with one list |
 | SQM (cake) | ✅ | 16 Mbit/s of data at a limit of 20, both ways |
@@ -38,9 +38,10 @@ the same chip. This table changes with every step.
 | Hardware NAT | 🧪 | 927 Mbit/s with the processor 98 % idle; 30 minutes of full load without an error. Still off by default: only tried in and out by one socket |
 | Internet through a LAN socket | ✅ | DHCP and DHCPv6: online, also a WiFi client behind the NAT (59 Mbit/s down, 91 up, over WiFi). PPPoE against a test server without a password: connects, full-size packets pass; its speed is not measured |
 | Internet through WiFi or USB | 🧪 | through a VPN only |
-| Lamps, reset and WPS buttons | 🧪 | set up from the stock firmware, not looked at yet |
-| USB | 🧪 | may have no power: no switch for it was found |
-| Fibre (GPON) | 🧪 | **registered on Hathway's live network on 2026-12-24**: the exchange accepts the router and sets up the Internet service. In the image: up by itself after a restart. 77 minutes without a fault so far, checked every minute, with a router online behind it; a run of days is not tested |
+| Lamps | ✅ | matched one by one with a camera on 2026-12-25: power, LOS (red, blinks without fibre), LAN 1 and 2, 2.4 and 5 GHz. PON, NET and USB light on the right pin, but were not yet seen lit by a fibre or a USB device ([pins](notes/board-facts.md#lamps-and-buttons)) |
+| Reset and WPS buttons | ✅ | both pressed on 2026-12-25: a press, a long press and letting go all arrive |
+| USB | 🧪 | not tried with a device yet. It may have no power: no switch for it was found |
+| Fibre (GPON) | 🧪 | **registered on Hathway's live network on 2026-12-24**: the exchange accepts the router and sets up the Internet service. In the image: up by itself after a restart. 77 minutes without a fault so far, checked every minute, with a router online behind it; a run of days is not tested. Without a fibre the driver once stopped itself at a cold start because of one wrong light reading; it now measures again first |
 | Bridge mode over the fibre | ✅ | **a UniFi router on LAN 1 is online over Hathway (PPPoE) since 2026-12-25**: 447 Mbit/s down, 373 up, 2.6 ms to 1.1.1.1, full-size packets pass. The buttons in the web UI (Settings, Internet) switch it on and off. Details: [notes/fibre.md](notes/fibre.md) |
 | PPPoE over the fibre by the router itself | ✅ | **online over Hathway on 2026-12-25**, 5 seconds after dialling, and by itself about 50 seconds after a restart. 2.9 ms to 1.1.1.1, full-size packets pass. A WiFi client behind the NAT: 279 Mbit/s down, 155 up. Nine common ports tried from the Internet: all closed. Hathway gave no IPv6. Not tried: a client on a LAN cable |
 | Hardware NAT over the fibre | 🧪 | not tried yet: it needs a client on a LAN cable |

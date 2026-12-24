@@ -130,26 +130,36 @@ the WAN and 5 GHz. Ours does the same.
 
 ## Lamps and buttons
 
-The pins are confirmed (`led.conf` and the running driver). So is the
-polarity, from the driver's code: every lamp lights when its pin is low, and
-both buttons read low when pressed.
+Matched on 2026-12-25 on a router without a TEL port: a camera watched the
+panel while the pins were switched one by one. Every lamp lights when its pin is
+low, and both buttons read low when pressed. Panel from top to bottom:
 
-| What | GPIO |
+| Lamp | Colour | Driven by |
+|---|---|---|
+| PWR | green | GPIO 36 |
+| PON | green | GPIO 34 |
+| LOS | red | GPIO 32 |
+| NET | green | GPIO 8 |
+| LAN1 | green | GPIO 37, the LAN chip's own lamp output (switch port 4) |
+| LAN2 | green | GPIO 35, the LAN chip's own lamp output (switch port 3) |
+| two holes without a name | | stayed dark on every pin tried |
+| 2.4G | green | the MT7603's own lamp pin 0 |
+| 5G | green, red | green: the MT7663's own lamp pin 1. Red: GPIO 7 (stock's `led.conf` calls it WPS) |
+| USB | green | GPIO 6 |
+| a hole without a name | | stayed dark on every pin tried |
+
+GPIO 4, 31 and 33 light nothing here. Stock's `led.conf` names GPIO 4 as a USB
+lamp; other models may have it.
+
+| Button | GPIO |
 |---|---|
-| Power lamp | 36 |
-| Internet lamp | 8 |
-| PON lamp | 34 |
-| LOS lamp | 32 |
-| USB lamps | 4, 6 |
-| WPS lamp | 7 |
-| Reset button | 22 |
-| WPS button | 30 |
-| **Laser transmit disable** | **16** |
+| Reset | 22 |
+| WPS | 30 |
 
-Not known: the colours (Internet and PON are called green in our image because
-the shared lamp service looks for those names), which USB lamp belongs to which socket (ours is a
-guess), and where the LAN lamps are connected. Stock has no pins for them. The
-chip's own LAN lamp pins overlap the lamps above, so ours leaves them alone.
+GPIO 16 is no lamp: it holds the laser off (next section).
+
+Not explained: the bootloader holds GPIO 15 low and GPIO 42 and 43 high. One of
+them may switch the USB power.
 
 ## The laser, GPIO 16
 
