@@ -35,7 +35,8 @@ the same chip. This table changes with every step.
 | Hardware crypto engine | ✅ | all 32 algorithms pass the kernel's own tests; speed not measured |
 | Routing in software | ✅ | 490 to 630 Mbit/s through NAT, processor 60 % busy |
 | Hardware NAT | 🧪 | 927 Mbit/s with the processor 98 % idle; 30 minutes of full load without an error. Still off by default: only tried in and out by one socket |
-| Internet through a LAN socket, WiFi or USB | 🧪 | so far only through a VPN: the router and a client behind its NAT were online. Not tried with DHCP or PPPoE |
+| Internet through a LAN socket | ✅ | DHCP and DHCPv6: online, also a WiFi client behind the NAT (59 Mbit/s down, 91 up, over WiFi). PPPoE against a test server without a password: connects, full-size packets pass; its speed is not measured |
+| Internet through WiFi or USB | 🧪 | through a VPN only |
 | Lamps, reset and WPS buttons | 🧪 | set up from the stock firmware, not looked at yet |
 | USB | 🧪 | may have no power: no switch for it was found |
 | Fibre (GPON) | 🧪 | **registered on Hathway's live network on 2026-12-24**: the exchange accepts the router and sets up the Internet service. In the image: up by itself after a restart. A long run and speeds are not tested |
