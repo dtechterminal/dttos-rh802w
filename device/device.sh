@@ -11,10 +11,10 @@ PRODUCT="Richerlink RH802W"
 PROFILES="richerlink_rh802w"
 
 # Packages of the G-2425G config left out here:
-# - the fibre: this board's laser chip looks like an EN7570, not the
+# - the fibre: this board's laser chip looks like an EN7571, not the
 #   G-2425G's UX3320, so our laser driver must never be on it;
-# - the phone port and everything on top of it (Asterisk, TR-069): no phone
-#   port has been seen on this board.
+# - the phone port and everything on top of it (Asterisk, TR-069): the
+#   unit we have has no phone port. Some models do; that is not started.
 DROP_PACKAGES='(kmod-)?g2425g-(gpon|omci|onu|optics|pon|sif|fxs|voice|cwmp|ims|dxs)[a-z0-9-]*|(kmod-)?en75xx-[a-z0-9-]+|asterisk[a-z0-9-]*|easycwmp|lib(opencore-amr|vo-amr)[a-z]*'
 
 # The .trx: kernel in the first 4 MB, one block with the start mark

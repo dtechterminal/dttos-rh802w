@@ -165,13 +165,19 @@ chip's own LAN lamp pins overlap the lamps above, so ours leaves them alone.
   polarity has been measured; with the wrong polarity it would switch the
   transmitter on.
 - No fibre driver is in the image. The Nokia's laser code is for a UX3320 and
-  must not be on this board. The chip here looks like an EN7570
-  (`7570_bob.conf`), which is a guess until a case is opened.
+  must not be on this board. The chip here is almost certainly an **EN7571**,
+  in spite of the name of `7570_bob.conf`: the stock driver looks for an EN7571
+  first, and the mark in this unit's calibration data is one that only its
+  EN7571 code takes. Nobody has read the chip's own ID yet.
 
 ## Ports
 
-- 4 LAN ports. The stock port map gives LAN 1 to 4 = switch ports 4 to 1.
-  That is confirmed; the match with the sockets on the case is not.
+- **2 LAN sockets**, 1 Gbit/s each: `lan1` = switch port 4 and `lan2` = switch
+  port 3. Both had a link, the first under stock, the second under OpenWrt. The
+  switch has two more ports, and the stock port map numbers all four, but this
+  router has no sockets for them.
+- **Some models have a TEL port, some have none** (the owner knows both). What
+  follows is about the one without.
 - USB: **no power switch found** in the stock kernel. Ours sets none, so USB
   may turn out to have no power.
 - **No phone port as far as the stock firmware goes** (confirmed, both slots).

@@ -1,41 +1,61 @@
-# DTTOS for the Richerlink RH802W (Hathway fibre router)
+# OpenWrt for the Richerlink RH802W
 
-Status: OpenWrt runs on a router, from slot 2. The LAN, both WiFi networks
-(calibrated), upgrades and going back to stock work, also by itself after a
-crash in the first start. No long-term use yet.
-[What was seen](notes/board-facts.md#first-start-on-the-router-2026-12-24),
-[installing](notes/going-back-to-stock.md),
-[testing from memory with a serial console](notes/first-test.md).
+DTTOS (OpenWrt, Linux 6.18, with the Cortex web UI) for the Richerlink RH802W,
+the fibre router Hathway hands out in India. It goes into the router's second
+firmware slot. The stock firmware stays in the first, and the router goes back
+to it by itself when OpenWrt fails to start.
 
-What is confirmed and what is a guess: [notes/board-facts.md](notes/board-facts.md).
+> **Experimental, and no fibre yet.** Tried on one router. Keep the fibre
+> unplugged while OpenWrt runs. No images are published yet: build your own.
 
-## What the image is meant to do
+## Status
 
-| | |
-|---|---|
-| 4 LAN ports, WiFi 2.4 and 5 GHz, buttons, lamps | LAN and WiFi start, the rest was never tried |
-| USB | in, but no power switch was found, so it may have no power |
-| Cortex web UI, VPN, ad blocking and the rest of DTTOS | in |
-| Internet | through a LAN port, WiFi or USB |
-| Fibre | **no**, left out on purpose: the laser chip is not the Nokia's |
-| Phone, TR-069 | **no**, left out: the stock firmware has no driver for a phone port |
-| Settings, System, Firmware: slots, keep OpenWrt, return to stock | in, tested on a PC only |
-| Hardware NAT | off, [never tried here](notes/board-facts.md#hardware-nat) |
+Last update: **2026-12-24**. Goal: the same as our
+[Nokia G-2425G port](https://github.com/dtechterminal/g2425g-openwrt), which has
+the same chip. This table changes with every step.
 
-OpenWrt goes into slot 2 and the empty 32 MB behind it. The stock firmware in
-slot 1 is not touched. If a start of OpenWrt fails, the router is meant to go
-back to stock by itself.
+✅ works on a router · 🧪 built, not or only partly tried on a router · 🚧 in work · ❌ does not work
+
+| | | |
+|---|---|---|
+| Install from the running stock firmware, no serial cable | ✅ | also again after going back to stock |
+| Going back to stock | ✅ | by hand, and by itself after a kernel crash in the trial start |
+| Upgrade (`sysupgrade`) | ✅ | |
+| Crash logs that outlive a restart | ✅ | |
+| LAN, 2 × 1 Gbit/s | ✅ | both sockets had a link, only LAN 2 was used with OpenWrt |
+| WiFi 2.4 and 5 GHz | 🧪 | both on the air at full power with the factory calibration; no device has joined yet |
+| Web UI | 🧪 | answers; not clicked through yet |
+| Firmware page: slots, keep OpenWrt, return to stock | 🧪 | the part behind it answers on the router |
+| VPN, ad blocking, SQM, multi-WAN and the rest of DTTOS | 🧪 | in the image, as on the Nokia; not tried one by one |
+| Routing in software | ✅ | 470 Mbit/s through NAT, in and out by the same socket |
+| Hardware NAT | 🚧 | off by default, being tried |
+| Internet through a LAN socket, WiFi or USB | 🧪 | not tried with a real connection |
+| Lamps, reset and WPS buttons | 🧪 | set up from the stock firmware, not looked at yet |
+| USB | 🧪 | may have no power: no switch for it was found |
+| Fibre (GPON) | 🚧 | a driver for receiving only is written, not tried. The transmitter stays locked until its off switch has been measured |
+| TEL port, on the models that have one | ❌ | not started. The router used here has none |
+| Releases with updates in the web UI | ❌ | none published yet |
+
+Details and evidence: [notes/board-facts.md](notes/board-facts.md).
+
+## Install
+
+Read [notes/going-back-to-stock.md](notes/going-back-to-stock.md) first: how it
+works, what it cannot save, and the steps. You need a shell on the stock
+firmware. The installer checks a copy of your router's flash and refuses a
+router that is not like the one we know.
 
 ## Build
 
     ./build.sh        # the images, in dist/
     ./ram-image.sh    # then the image for the first test, in dist/ram/
 
-The router is at http://192.168.10.1 (`device/diffconfig`; the bootloader and
-stock stay at 192.168.1.1). WiFi is on from the first start, so no cable is needed. `build.sh` makes a
-random password once and prints it; it is also in `dist/wifi.txt`. For your own:
-`WIFI_KEY=... ./build.sh`. The password is in the images, so do not publish
-them. The release workflow has none, and its images start with WiFi off.
+The router is at http://192.168.10.1 (`device/diffconfig`; the bootloader stays
+at 192.168.1.1). WiFi is on from the first start, so no cable is needed.
+`build.sh` makes a random password once and prints it; it is also in
+`dist/wifi.txt`. For your own: `WIFI_KEY=... ./build.sh`. The password is in the
+images, so do not publish them. The release workflow has none, and its images
+start with WiFi off.
 
 The shared source is the parent,
 [DTTOS-wrt-main](https://github.com/dtechterminal/DTTOS-wrt-main). This
@@ -51,9 +71,8 @@ repository holds only what is different on this router:
 | `device/files.drop`, `device/files/` | shared files that do not fit, and its own |
 | `parent.lock` | the parent commit it is built from |
 
-`parent.lock` names a commit on the parent's branch `feat/child-boards`, the
-first one that takes a board from a child. Change it to the commit on the
-parent's `main` once that branch is merged.
+`parent.lock` names a commit on a branch of the parent. Change it to the commit
+on the parent's `main` once that branch is merged.
 
 ## Hardware (read from a running unit)
 
@@ -63,7 +82,8 @@ parent's `main` once that branch is merged.
 | Memory | 256 MB |
 | Flash | SPI NAND (Micron), 2 KB pages, 128 KB blocks, 256 MB |
 | WiFi | MT7603 (2.4 GHz), MT7663 (5 GHz), both PCIe |
-| Fibre | GPON. The laser chip looks like an EN7570 (not opened to confirm) |
+| Ports | 2 × 1 Gbit/s LAN, GPON fibre, USB. Some models also have a TEL port |
+| Fibre | GPON, laser chip EN7571 going by the stock driver and the calibration data (not read from the chip yet) |
 | Stock firmware | TrendChip/EcoNet SDK, Linux 3.18.21, Boa web server |
 
 The firmware image is tagged `RH802W_DB_Hathway`. The fibre equipment ID is `RL802W`.
@@ -78,9 +98,11 @@ Every partition was read twice and matched. Checksums: `SHA256SUMS`.
 
 ## Rules
 
-- The dumped unit is the owner's main internet. Do not reboot or flash it.
-- Test on a second unit, best with a serial console.
+- Not on a router you need. Without a serial cable not everything can be undone.
 - No passwords, serial numbers, MAC addresses or WAN addresses in git.
+- The laser must never transmit by accident ([why](notes/board-facts.md#the-laser-gpio-16)).
+
+Licence: [GPL-2.0](LICENSE).
 
 DTTOS is based on OpenWrt. OpenWrt is a registered trademark of Software
 Freedom Conservancy. DTTOS is not affiliated with or endorsed by OpenWrt,
