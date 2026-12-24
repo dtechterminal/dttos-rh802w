@@ -259,6 +259,25 @@ with the stock firmware, and other clients.
 
 Not tried: WPA3, roaming, many clients, a long run.
 
+## Real Internet, through a VPN (2026-12-24)
+
+There was no cable from another router, so the router's WireGuard was its way
+out: over a PC on its LAN to another PC, which passed the traffic on. The VPN
+was in the `wan` zone and carried the default route. Tried like that:
+
+- The router and a client behind its NAT opened web pages. DNS went over HTTPS
+  to both servers. The clock was set by NTP. `apk update` read the lists.
+- WireGuard with four TCP streams from a client: 91 Mbit/s down, 112 up.
+- `cake` at 20 Mbit/s: 16 down and 16 up for a client.
+- `adblock-fast` with the StevenBlack list: 49827 names; a blocked name got no
+  answer on the router and on the client, others still did. Free memory did not
+  change much (85 MB).
+- The web UI's speed test ran to its end: 42 down, 66 up. The way over the two
+  PCs varies a lot, so this says nothing about the router's own limit.
+
+The settings were put back afterwards. Not tried: DHCP, PPPoE or a VLAN on a
+socket, IPv6 from a provider, two ways out at once.
+
 ## First start on the router (2026-12-24)
 
 Installed from the running stock firmware with `install/install.sh`, over SSH.

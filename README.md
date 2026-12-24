@@ -26,11 +26,15 @@ the same chip. This table changes with every step.
 | WiFi 2.4 and 5 GHz | ✅ | a laptop joined both (WPA2). 2.4 GHz about 50 Mbit/s, 5 GHz 110 to 210 Mbit/s. 5 GHz should be faster: many frames are sent twice, the cause is open |
 | Web UI | 🧪 | its pages open without an error (23 looked at); few settings changed through it yet |
 | Firmware page: slots, keep OpenWrt, return to stock | 🧪 | the part behind it answers on the router |
-| VPN, ad blocking, SQM, multi-WAN and the rest of DTTOS | 🧪 | in the image, as on the Nokia. The services run and a WireGuard interface and a cake queue can be set up; no traffic through them yet |
+| WireGuard | ✅ | 91 Mbit/s down, 112 up for a client on the LAN |
+| Ad blocking, encrypted DNS | ✅ | for the router and a client; 49,827 names blocked with one list |
+| SQM (cake) | ✅ | 16 Mbit/s of data at a limit of 20, both ways |
+| Speed test, clock from the Internet, package lists | ✅ | |
+| Multi-WAN, UPnP, dynamic DNS, file sharing and the rest of DTTOS | 🧪 | in the image, as on the Nokia; not tried here |
 | Hardware crypto engine | ✅ | all 32 algorithms pass the kernel's own tests; speed not measured |
 | Routing in software | ✅ | 490 to 630 Mbit/s through NAT, processor 60 % busy |
 | Hardware NAT | 🧪 | 927 Mbit/s with the processor 98 % idle; 30 minutes of full load without an error. Still off by default: only tried in and out by one socket |
-| Internet through a LAN socket, WiFi or USB | 🧪 | not tried with a real connection |
+| Internet through a LAN socket, WiFi or USB | 🧪 | so far only through a VPN: the router and a client behind its NAT were online. Not tried with DHCP or PPPoE |
 | Lamps, reset and WPS buttons | 🧪 | set up from the stock firmware, not looked at yet |
 | USB | 🧪 | may have no power: no switch for it was found |
 | Fibre (GPON) | 🚧 | the laser chip answers (EN7571 revision 7, factory calibration found) to a receive-only driver, not in the image yet. Receiving is next. The transmitter stays locked until its off switch has been measured |
