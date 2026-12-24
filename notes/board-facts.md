@@ -241,11 +241,24 @@ streams. WPA2, address by DHCP, 20 of 20 pings on each band.
 | 5 GHz, channel 149, 80 MHz | 170 to 210 Mbit/s | 76 to 186 Mbit/s |
 
 The same test over the cable does 525 to 678 Mbit/s and the processor is idle,
-so the limit is the radio link. **Open:** on 5 GHz the router repeats a third
-to a half of its frames, at link rates of 500 to 650 Mbit/s. It hears the
-laptop at -67 to -78 dBm, while the laptop hears it at -54. Not known: the air
-(a busy place), the distance, or the receiver's setup. Next: the same place
-with the stock firmware, and other clients.
+so the limit is the radio link. The router repeated a third to a half of its
+frames then; it heard the laptop at -67 to -78 dBm.
+
+**Again on 2026-12-25 with the same adapter close by** (it hears the router at
+-30 to -34 dBm): the link runs at 780 to 867 Mbit/s and 1 to 2 % of the frames are
+repeated on 80 MHz. So the first figures came from weak reception, not from the
+radio's setup.
+
+| | To the router, UDP | From the router, TCP |
+|---|---|---|
+| Channel 36, 80 MHz | 616 Mbit/s | 260 to 340 Mbit/s |
+| Channel 149, 80 MHz | 286 to 349 Mbit/s | 243 to 293 Mbit/s |
+| Channel 36, 40 MHz | 320 Mbit/s | 243 Mbit/s |
+
+Here the router made the data itself, and the radio's send queue was empty:
+from the router these are lower bounds. A sender on a LAN cable is still to be
+tried. The kernel's airtime limit and packet steering make no difference.
+Channel 149 has a strong neighbour on 157 here.
 
 Not tried: WPA3, roaming, many clients, a long run.
 
