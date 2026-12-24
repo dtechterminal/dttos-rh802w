@@ -165,10 +165,17 @@ chip's own LAN lamp pins overlap the lamps above, so ours leaves them alone.
   polarity has been measured; with the wrong polarity it would switch the
   transmitter on.
 - No fibre driver is in the image. The Nokia's laser code is for a UX3320 and
-  must not be on this board. The chip here is almost certainly an **EN7571**,
+  must not be on this board. The chip here is an **EN7571**,
   in spite of the name of `7570_bob.conf`: the stock driver looks for an EN7571
   first, and the mark in this unit's calibration data is one that only its
-  EN7571 code takes. Nobody has read the chip's own ID yet.
+  EN7571 code takes. **Confirmed on 2026-12-24**: the chip answers on I2C
+  address 0x70 with ID 3, revision 7, and the driver finds the calibration.
+- That was the parent's receive-only driver (`g2425g-optics-en7571`), loaded
+  by hand with the fibre unplugged. It only read. It then refused to go on:
+  the chip still had stock's control loop switched on, because it keeps its
+  settings over a restart. Bias and modulation were 0 and it saw no light of
+  its own. After 10 seconds without power the chip should be idle: next step.
+- GPIO 16 was an input and high before, during and after that.
 
 ## Ports
 

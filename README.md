@@ -32,7 +32,7 @@ the same chip. This table changes with every step.
 | Internet through a LAN socket, WiFi or USB | 🧪 | not tried with a real connection |
 | Lamps, reset and WPS buttons | 🧪 | set up from the stock firmware, not looked at yet |
 | USB | 🧪 | may have no power: no switch for it was found |
-| Fibre (GPON) | 🚧 | a driver for receiving only is written, not tried. The transmitter stays locked until its off switch has been measured |
+| Fibre (GPON) | 🚧 | the laser chip answers (EN7571 revision 7, factory calibration found) to a receive-only driver, not in the image yet. Receiving is next. The transmitter stays locked until its off switch has been measured |
 | TEL port, on the models that have one | ❌ | not started. The router used here has none |
 | Releases with updates in the web UI | ❌ | none published yet |
 
@@ -41,6 +41,8 @@ the same chip. This table changes with every step.
 More: [WiFi](screenshots/wifi.png), [topology](screenshots/topology.png),
 [encrypted DNS](screenshots/dns-over-https.png),
 [ports](screenshots/ports.png), [management](screenshots/management.png).
+
+Testers: [thread on broadband.forum](https://broadband.forum/threads/237032/).
 
 Details and evidence: [notes/board-facts.md](notes/board-facts.md).
 
