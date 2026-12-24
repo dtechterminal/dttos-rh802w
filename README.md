@@ -23,7 +23,7 @@ the same chip. This table changes with every step.
 | Going back to stock | ✅ | by hand, and by itself after a kernel crash, a frozen processor and a missing root filesystem. Not tried: a damaged kernel |
 | Upgrade (`sysupgrade`) | ✅ | with and without keeping the settings |
 | Crash logs that outlive a restart | ✅ | |
-| LAN, 2 × 1 Gbit/s | ✅ | both sockets had a link, only LAN 2 was used with OpenWrt |
+| LAN, 2 × 1 Gbit/s | ✅ | both sockets carry traffic: LAN 2 the home network, LAN 1 the bridge to the fibre |
 | WiFi 2.4 and 5 GHz | ✅ | a laptop joined both (WPA2). 2.4 GHz about 50 Mbit/s, 5 GHz 110 to 210 Mbit/s. 5 GHz should be faster: many frames are sent twice, the cause is open |
 | Web UI | 🧪 | its pages open without an error (23 looked at); few settings changed through it yet |
 | Firmware page: slots, keep OpenWrt, return to stock | 🧪 | the part behind it answers on the router |
