@@ -5,8 +5,9 @@ the fibre router Hathway hands out in India. It goes into the router's second
 firmware slot. The stock firmware stays in the first, and the router goes back
 to it by itself when OpenWrt fails to start.
 
-> **Experimental, and no fibre yet.** Tried on one router. Keep the fibre
-> unplugged while OpenWrt runs. No images are published yet: build your own.
+> **Experimental.** Tried on one router. The fibre works on it with drivers
+> loaded by hand, they are not in the image yet. No images are published yet:
+> build your own.
 
 ## Status
 
@@ -37,7 +38,8 @@ the same chip. This table changes with every step.
 | Internet through a LAN socket, WiFi or USB | 🧪 | so far only through a VPN: the router and a client behind its NAT were online. Not tried with DHCP or PPPoE |
 | Lamps, reset and WPS buttons | 🧪 | set up from the stock firmware, not looked at yet |
 | USB | 🧪 | may have no power: no switch for it was found |
-| Fibre (GPON) | 🚧 | the laser chip answers (EN7571 revision 7, factory calibration found) to a receive-only driver, not in the image yet. Receiving is next. The transmitter stays locked until its off switch has been measured |
+| Fibre (GPON) | 🧪 | **registered on Hathway's live network on 2026-12-24**: the exchange accepts the router and sets up the Internet service. So far with drivers loaded by hand; next: into the image |
+| Bridge mode over the fibre | 🧪 | a device behind the bridge gets answers from Hathway's PPPoE servers. A session dialled by a router behind it is next. Settings: [notes/fibre.md](notes/fibre.md) |
 | TEL port, on the models that have one | ❌ | not started. The router used here has none |
 | Releases with updates in the web UI | ❌ | none published yet |
 
@@ -96,13 +98,13 @@ on the parent's `main` once that branch is merged.
 | Flash | SPI NAND (Micron), 2 KB pages, 128 KB blocks, 256 MB |
 | WiFi | MT7603 (2.4 GHz), MT7663 (5 GHz), both PCIe |
 | Ports | 2 × 1 Gbit/s LAN, GPON fibre, USB. Some models also have a TEL port |
-| Fibre | GPON, laser chip EN7571 going by the stock driver and the calibration data (not read from the chip yet) |
+| Fibre | GPON, laser chip EN7571 revision 7 |
 | Stock firmware | TrendChip/EcoNet SDK, Linux 3.18.21, Boa web server |
 
 The firmware image is tagged `RH802W_DB_Hathway`. The fibre equipment ID is `RL802W`.
 
 The maker is Richerlink. The Nokia G-2425G port (`g2425g-openwrt`) uses the same chip and WiFi. Its
-laser is a UX3320, so its laser code does not fit here.
+laser is a UX3320, so its laser code does not fit here: the EN7571 has its own driver in the parent.
 
 ## The dump
 

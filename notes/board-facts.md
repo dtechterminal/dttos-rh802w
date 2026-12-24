@@ -153,29 +153,19 @@ chip's own LAN lamp pins overlap the lamps above, so ours leaves them alone.
 
 ## The laser, GPIO 16
 
-- From the code: `phy_tx_ctl(0)` in the stock fibre driver drives GPIO 16
-  high, `phy_tx_ctl(1)` drives it low. So **high should mean transmitter
-  off**. Nobody has measured it.
-- No code that drives it was found in the bootloader. So on a stock start the
-  pin should still be an input when the kernel starts. The first test checks
-  that.
-- Our image does not touch it. It keeps the state the bootloader leaves, and
-  the device tree reserves the pin, so no driver and no user program can ask
-  the GPIO driver for it. Driving it high would be the better lock once the
-  polarity has been measured; with the wrong polarity it would switch the
-  transmitter on.
-- No fibre driver is in the image. The Nokia's laser code is for a UX3320 and
-  must not be on this board. The chip here is an **EN7571**,
-  in spite of the name of `7570_bob.conf`: the stock driver looks for an EN7571
-  first, and the mark in this unit's calibration data is one that only its
-  EN7571 code takes. **Confirmed on 2026-12-24**: the chip answers on I2C
-  address 0x70 with ID 3, revision 7, and the driver finds the calibration.
-- That was the parent's receive-only driver (`g2425g-optics-en7571`), loaded
-  by hand with the fibre unplugged. It only read. It then refused to go on:
-  the chip still had stock's control loop switched on, because it keeps its
-  settings over a restart. Bias and modulation were 0 and it saw no light of
-  its own. After 10 seconds without power the chip should be idle: next step.
-- GPIO 16 was an input and high before, during and after that.
+- **High holds the laser off, low lets it send.** Known since 2026-12-24: the
+  stock driver's code says so (`phy_tx_ctl(0)` drives it high), stock pulls it
+  low when it starts to send, and our driver does the same and registers. No
+  light meter was used.
+- At power-on the pin is an input and the board pulls it high. Our device tree
+  drives it high from the start. Only the fibre driver (`gpon-onu.ko`) takes it
+  over.
+- The chip is an **EN7571**, in spite of the name of `7570_bob.conf`: it answers
+  on I2C address 0x70 with ID 3, revision 7, and the driver finds the unit's own
+  calibration. It keeps its settings over a restart, but not without power.
+- The Nokia's laser code is for a UX3320 and must not be on this board.
+- How the laser is driven, and what the exchange wants: the parent's
+  `notes/research/en7570.md`, section 10. What to set: [fibre.md](fibre.md).
 
 ## Ports
 
@@ -302,7 +292,7 @@ What was seen:
 - The slot backend of the web UI answers (`ubus call g2425g.slot status`).
 - Once the stock firmware restarted by itself while its flash was being copied
   over SSH. The reason is not known.
-- No fibre module is loaded, and nothing uses GPIO 16.
+- No fibre module was loaded in those tests, and nothing used GPIO 16.
 
 Not tried: a hang that only the watchdog ends, the other LAN sockets, the lamps
 and buttons, USB. The light from the fibre socket was not measured.

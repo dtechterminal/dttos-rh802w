@@ -16,8 +16,9 @@ Read `README.md` and `notes/board-facts.md` first: hardware, flash layout, rules
 - This repository holds only what is different on this router. A change that
   suits every router goes into the parent, DTTOS-wrt-main.
 - The laser must never transmit by accident. No fibre package in the image
-  (`DROP_PACKAGES`; the build checks it), and nothing may drive GPIO 16 until
-  its polarity has been measured.
+  until it is meant to be there (`DROP_PACKAGES`; the build checks it). GPIO 16
+  high holds the laser off, low lets it send: only the fibre driver may drive
+  it low, and only while the exchange asks for it.
 - bootloader, romfile, slot 1 and reservearea stay read-only.
 - Every start of OpenWrt must end in stock when it fails, without a serial
   cable: `notes/going-back-to-stock.md`. After a change there run

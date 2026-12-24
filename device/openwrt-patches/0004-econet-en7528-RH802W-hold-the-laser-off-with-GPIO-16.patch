@@ -1,0 +1,91 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: dttos <dttos@localhost>
+Date: Thu, 24 Dec 2026 22:21:47 +0530
+Subject: [PATCH] econet: en7528: RH802W: hold the laser off with GPIO 16,
+ fibre nodes
+
+Low on GPIO 16 lets the laser send, high holds it off. Drive it high from
+the start instead of leaving it to the board's pull-up. Add the fibre PHY
+and MAC, for the modules that are loaded by hand.
+---
+ .../econet/dts/en7528_richerlink_rh802w.dts   | 49 ++++++++++++++++---
+ 1 file changed, 41 insertions(+), 8 deletions(-)
+
+diff --git a/target/linux/econet/dts/en7528_richerlink_rh802w.dts b/target/linux/econet/dts/en7528_richerlink_rh802w.dts
+index 0de645a..b23f95a 100644
+--- a/target/linux/econet/dts/en7528_richerlink_rh802w.dts
++++ b/target/linux/econet/dts/en7528_richerlink_rh802w.dts
+@@ -161,12 +161,26 @@
+ 
+ &pinctrl {
+ 	/*
+-	 * GPIO 16 is the laser's transmit disable. In the stock driver high
+-	 * switches the transmitter off, which nobody has measured. Nothing
+-	 * here may drive it: it stays as the bootloader leaves it (an input),
+-	 * and neither a driver nor userspace can ask for it.
++	 * GPIO 16 is the laser's transmit disable: low lets the laser send,
++	 * high holds it off. Held off from the moment this driver starts.
++	 * Before that the pin is an input and the board pulls it high. Only
++	 * the fibre driver (gpon-onu.ko, not in the image) takes it over,
++	 * looking for this name.
+ 	 */
+-	gpio-reserved-ranges = <16 1>;
++	opt-txdis-hog {
++		gpio-hog;
++		gpios = <16 GPIO_ACTIVE_HIGH>;
++		output-high;
++		line-name = "pon-tx-disable";
++	};
++
++	/* signal detect and burst enable, between the fibre block and the chip */
++	pon_pins: pon-pins {
++		mux {
++			function = "pon";
++			groups = "pon";
++		};
++	};
+ };
+ 
+ /*
+@@ -341,9 +355,8 @@
+ };
+ 
+ /*
+- * The laser chip, for a driver that only receives (g2425g-optics-en7571 in
+- * the parent; not in the image). GPIO 16, the transmit-disable pin, is not
+- * named here on purpose and stays reserved above.
++ * The fibre: laser chip, PHY and MAC. No driver in the image binds to any of
++ * these; the fibre modules of the parent are loaded by hand.
+  */
+ / {
+ 	sif_clock: sif-clock {
+@@ -368,6 +381,26 @@
+ 			nvmem-cell-names = "calibration";
+ 		};
+ 	};
++
++	/* no inverted signals: stock sets 0x1faf0138 to 0x10f for this chip */
++	pon_phy: pon-phy@1faf0000 {
++		compatible = "airoha,en7528-xpon-phy";
++		reg = <0x1faf0000 0x600>, <0x1fb00000 0x1000>;
++		reg-names = "pcs", "scu";
++		pinctrl-names = "pon";
++		pinctrl-0 = <&pon_pins>;
++		#phy-cells = <0>;
++	};
++
++	gpon-onu@1fb64000 {
++		compatible = "richerlink,rh802w-gpon-onu";
++		reg = <0x1fb64000 0x1000>, <0x1fb00000 0x1000>,
++		      <0x1fbf0200 0x80>;
++		reg-names = "mac", "scu", "gpio";
++		phys = <&pon_phy>;
++		phy-names = "xpon";
++		optical-frontends = <&bosa>;
++	};
+ };
+ 
+ /* the unit's optical calibration, only read */
+-- 
+2.56.1
+
