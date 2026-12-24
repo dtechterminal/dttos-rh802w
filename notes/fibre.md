@@ -52,8 +52,10 @@ uci commit network
 service network reload
 ```
 
-The router was set up by hand this way; the web UI shows it as its own bridge
-mode. Its button to switch the mode on has not been pressed here.
+Both ways were tried on 2026-12-25. With the button, pick LAN 1 in the dialog: it
+offers LAN 2 first. Stop Bridge Mode brings back the Internet connection and the
+LAN port as they were; one set up by hand comes back as DHCP on the fibre's VLAN
+when no login is saved. Use the page over WiFi or LAN 2.
 
 Never put `pon0.202` and your home network into one bridge.
 
