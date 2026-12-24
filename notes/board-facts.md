@@ -213,8 +213,13 @@ again, four TCP streams, measured with iperf3 from a PC on `lan2`:
 | Hardware | 927 Mbit/s, the most the cable carries | 98 % |
 | Hardware, UDP with 200 byte packets | 300 Mbit/s, 1.2 % lost | 99 % |
 
-All flows were bound in the engine (`/sys/kernel/debug/econet_ppe/foe`). Not
-tried: between the two sockets, with a real Internet connection, with VLAN,
+All flows were bound in the engine (`/sys/kernel/debug/econet_ppe/foe`). 30
+minutes at full load (one way, both ways, UDP) passed: 921 Mbit/s over ten
+minutes, 98 % idle, no kernel message, memory use unchanged. A forced reset
+with the engine on (`reboot -f`): it was off at the next start, with the reason
+in `/etc/econet-ppe-recovery.log`.
+
+Not tried: between the two sockets, with a real Internet connection, with VLAN,
 PPPoE or IPv6. WiFi always goes through the processor.
 
 - `/etc/econet-ppe` is the switch: `on` or `off`, read at the next start. It is
