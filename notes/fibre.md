@@ -5,7 +5,7 @@ set up by the exchange, and PPPoE discovery answered, also for a device behind
 the bridge. All of it is in the image: after an upgrade the router registered
 by itself, 12 seconds after the fibre service started.
 A UniFi router behind the bridge dials in and is online. Not tried yet: a run of
-days, and a PPPoE login by this router itself.
+days.
 
 The first start reads the serial number and PLOAM password from the unit's own
 flash (where stock keeps them; read only) into `/etc/config/g2425g-gpon`, which
@@ -26,6 +26,33 @@ service g2425g-fibre stop        # laser off
 | Connection | PPPoE, MTU 1492 |
 | PPPoE service name | **`HATHWAY`**. Without it their server does not answer at all |
 | Identity | the unit's own serial number and PLOAM password |
+
+## The router dials in itself
+
+Tried on 2026-12-25 with the login of the line, the bridge switched off:
+
+```sh
+uci set network.wan.proto=pppoe
+uci set network.wan.device=pon0.202
+uci set network.wan.service=HATHWAY
+uci set network.wan.username='...'
+uci set network.wan.password='...'
+uci commit network
+service network reload
+```
+
+Leave `mtu` out: PPPoE takes 1492 by itself, and the option also shrinks
+`pon0.202`, which `pppd` warns about.
+
+| | |
+|---|---|
+| Online after dialling / after a restart | 5 s / about 50 s |
+| Ping to 1.1.1.1 from the router / a WiFi client | 2.9 to 3.3 ms / 3.8 ms |
+| WiFi client on 5 GHz, down / up, 4 streams | 279 / 155 Mbit/s, processor about half idle |
+| IPv6 | Hathway's server does not answer the request for it |
+| From the Internet, ports 22, 53, 80, 139, 443, 445, 7547, 8080, 8443 | closed |
+
+Not tried: a client on a LAN cable, and with it the hardware NAT.
 
 ## Bridge mode
 

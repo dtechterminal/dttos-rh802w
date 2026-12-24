@@ -216,7 +216,7 @@ minutes, 98 % idle, no kernel message, memory use unchanged. A forced reset
 with the engine on (`reboot -f`): it was off at the next start, with the reason
 in `/etc/econet-ppe-recovery.log`.
 
-Not tried: between the two sockets, with a real Internet connection, with VLAN,
+Not tried: between the two sockets, over the fibre, with VLAN,
 PPPoE or IPv6. WiFi always goes through the processor.
 
 - `/etc/econet-ppe` is the switch: `on` or `off`, read at the next start. It is
