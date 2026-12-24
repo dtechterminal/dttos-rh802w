@@ -239,6 +239,26 @@ PPPoE or IPv6. WiFi always goes through the processor.
 - Without a gateway nothing watches the engine. `tests/live/ppe-deadman` is a
   stand-in for trying it.
 
+## WiFi with a client (2026-12-24)
+
+One laptop (Intel AX200), a PC on the cable as the other end, TCP, 1 to 8
+streams. WPA2, address by DHCP, 20 of 20 pings on each band.
+
+| | To the laptop | From the laptop |
+|---|---|---|
+| 2.4 GHz, channel 1, 20 MHz | 57 Mbit/s | 50 Mbit/s |
+| 5 GHz, channel 36, 80 MHz | 95 to 184 Mbit/s | 84 to 257 Mbit/s |
+| 5 GHz, channel 149, 80 MHz | 170 to 210 Mbit/s | 76 to 186 Mbit/s |
+
+The same test over the cable does 525 to 678 Mbit/s and the processor is idle,
+so the limit is the radio link. **Open:** on 5 GHz the router repeats a third
+to a half of its frames, at link rates of 500 to 650 Mbit/s. It hears the
+laptop at -67 to -78 dBm, while the laptop hears it at -54. Not known: the air
+(a busy place), the distance, or the receiver's setup. Next: the same place
+with the stock firmware, and other clients.
+
+Not tried: WPA3, roaming, many clients, a long run.
+
 ## First start on the router (2026-12-24)
 
 Installed from the running stock firmware with `install/install.sh`, over SSH.
@@ -249,7 +269,7 @@ What was seen:
   (`en75_bmt`: no bad blocks), and `boot-guard` wrote `GOOD` after 130 seconds.
 - One LAN socket works (`lan2`). SSH and the web server answer.
 - Both radios start and broadcast. **They had no calibration** (wrong offsets,
-  see Flash): 5 GHz was limited to 3 dBm. No device has joined yet.
+  see Flash): 5 GHz was limited to 3 dBm.
 - With the right offsets, installed by `sysupgrade` over the first image, the
   calibration is found: 5 GHz 30 dBm, 2.4 GHz 23 dBm.
 - `boot-guard stock` and a restart: stock is back in a minute. The start flag

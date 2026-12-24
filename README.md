@@ -23,7 +23,7 @@ the same chip. This table changes with every step.
 | Upgrade (`sysupgrade`) | ✅ | with and without keeping the settings |
 | Crash logs that outlive a restart | ✅ | |
 | LAN, 2 × 1 Gbit/s | ✅ | both sockets had a link, only LAN 2 was used with OpenWrt |
-| WiFi 2.4 and 5 GHz | 🧪 | both on the air at full power with the factory calibration; no device has joined yet |
+| WiFi 2.4 and 5 GHz | ✅ | a laptop joined both (WPA2). 2.4 GHz about 50 Mbit/s, 5 GHz 110 to 210 Mbit/s. 5 GHz should be faster: many frames are sent twice, the cause is open |
 | Web UI | 🧪 | its pages open without an error (23 looked at); few settings changed through it yet |
 | Firmware page: slots, keep OpenWrt, return to stock | 🧪 | the part behind it answers on the router |
 | VPN, ad blocking, SQM, multi-WAN and the rest of DTTOS | 🧪 | in the image, as on the Nokia; not tried one by one |
