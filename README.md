@@ -19,7 +19,8 @@ What is confirmed and what is a guess: [notes/board-facts.md](notes/board-facts.
 | Cortex web UI, VPN, ad blocking and the rest of DTTOS | in |
 | Internet | through a LAN port, WiFi or USB |
 | Fibre | **no**, left out on purpose: the laser chip is not the Nokia's |
-| Phone, TR-069 | **no**, left out |
+| Phone, TR-069 | **no**, left out: the stock firmware has no driver for a phone port |
+| Settings, System, Firmware: slots, keep OpenWrt, return to stock | in, tested on a PC only |
 | Hardware NAT | off, never tried here |
 
 OpenWrt goes into slot 2 and the empty 32 MB behind it. The stock firmware in

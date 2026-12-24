@@ -174,7 +174,14 @@ chip's own LAN lamp pins overlap the lamps above, so ours leaves them alone.
   That is confirmed; the match with the sockets on the case is not.
 - USB: **no power switch found** in the stock kernel. Ours sets none, so USB
   may turn out to have no power.
-- No phone port seen: the VoIP lines in the stock settings are commented out.
+- **No phone port as far as the stock firmware goes** (confirmed, both slots).
+  The VoIP switches in `userfs/profile.cfg` are off, so `voip_load.sh` never
+  runs, and none of the modules it would load (`fxs3`, `slic3`, `pcm1`, `lec`,
+  `DSPCore`) is in the image. The running unit had no such module or symbol,
+  no PCM interrupt, device or voice process, and `led.conf` gives the
+  phone lamps no pin. The VoIP web pages and `libvoip_svc.so` are leftovers of
+  the SDK, and so is `TCSUPPORT_CT_1FXS=y`. Whether the circuit board has an
+  empty place for one was not looked at.
 
 ## Memory
 
