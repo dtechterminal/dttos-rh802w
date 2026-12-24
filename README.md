@@ -20,7 +20,7 @@ What is confirmed and what is a guess: [notes/board-facts.md](notes/board-facts.
 | Internet | through a LAN port, WiFi or USB |
 | Fibre | **no**, left out on purpose: the laser chip is not the Nokia's |
 | Phone, TR-069 | **no**, left out |
-| Hardware NAT | off, never tried here |
+| Hardware NAT | off, [never tried here](notes/board-facts.md#hardware-nat) |
 
 OpenWrt goes into slot 2 and the empty 32 MB behind it. The stock firmware in
 slot 1 is not touched. If a start of OpenWrt fails, the router is meant to go

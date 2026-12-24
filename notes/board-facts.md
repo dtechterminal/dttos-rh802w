@@ -180,6 +180,32 @@ chip's own LAN lamp pins overlap the lamps above, so ours leaves them alone.
 
 256 MB. Stock uses only the first 240 MB, and so does ours.
 
+The last megabyte (0x0ff00000) keeps the kernel log over a reset (ramoops), at
+the same place as on the Nokia. The bootloader's code does not write there:
+its first stage only tries addresses that are powers of two or 0x80000 and up
+from there by powers of two, and its second stage, run in the emulator for both
+slots, left everything above 66 MB alone. The stock kernel's network driver
+does use the top 16 MB. **Not tested on a router**: whether the RAM keeps its
+content while the bootloader sets it up again. The Nokia's does, with a newer
+version of that code (1.8, here 1.7).
+
+## Hardware NAT
+
+Off, and **never tried here**. The packet engine is in the chip and the stock
+firmware uses it (`hw_nat.ko` is in its root filesystem). Our driver can
+forward between two LAN sockets, so also with a LAN socket as the Internet
+port, with VLAN and PPPoE. WiFi always goes through the processor.
+
+- `/etc/econet-ppe` is the switch: `on` or `off`, read at the next start. It is
+  kept over an upgrade.
+- When the engine hangs the router after `boot-guard` wrote `GOOD`: it restarts
+  into OpenWrt and the engine is switched off. That needs the log above. If the
+  RAM is lost in a reset, a hang looks like a power cut, and only the third in
+  a row switches it off.
+- When it hangs the router before `GOOD`: stock, like every failed start.
+- Without a gateway nothing watches the engine. `tests/live/ppe-deadman` is a
+  stand-in for trying it.
+
 ## First start on the router (2026-12-24)
 
 Installed from the running stock firmware with `install/install.sh`, over SSH.
