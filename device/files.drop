@@ -15,6 +15,5 @@ etc/uci-defaults/99-g2425g-slotb-test
 # WiFi calibration: here the device tree reads it straight from "reservearea"
 lib/g2425g/wifi-cal.sh
 lib/preinit/82_g2425g_wifi_cal
-# reads the country's home from g2425g-voice, which is not in this image:
-# 94-rh802w-country does it here
+# 94-rh802w-country does it here, with one difference (see there)
 etc/uci-defaults/94-g2425g-country

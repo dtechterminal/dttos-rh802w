@@ -24,11 +24,9 @@ if [ -z "$(uci -q get g2425g-gpon.identity.serial)" ]; then
 	fi
 fi
 
-# What the exchange asks over OMCI: the answers of the stock firmware. No
-# automatic network settings from it: that part needs the TR-069 package.
+# What the exchange asks over OMCI: the answers of the stock firmware.
 if [ -z "$(uci -q get g2425g-omci.profile.mib)" ] && uci -q get g2425g-omci.profile >/dev/null; then
 	uci -q batch <<-U
-	set g2425g-omci.main.apply='0'
 	set g2425g-omci.profile.mib='rh802w'
 	set g2425g-omci.profile.vendor_id='ZTEG'
 	set g2425g-omci.profile.product_code='8028'

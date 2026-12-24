@@ -24,7 +24,6 @@ is "PLOAM password from the flash" secret1234 g2425g-gpon.identity.ploam_passwor
 m=$(stat -c %a "$r/etc/config/g2425g-gpon")
 if [ "$m" = 600 ]; then echo "ok   only root can read them"; else echo "FAIL mode $m"; fail=1; fi
 is "answers like the stock firmware" rh802w g2425g-omci.profile.mib
-is "no settings from the exchange" 0 g2425g-omci.main.apply
 is "two firmware banks" "" g2425g-omci.@image[2]
 is "the second bank" V2.1.1P1T6 g2425g-omci.@image[1].version
 is "the Internet is on the fibre" pon0 network.wan.device

@@ -11,7 +11,7 @@ to it by itself when OpenWrt fails to start.
 
 ## Status
 
-Last update: **2026-12-24**. Goal: the same as our
+Last update: **2026-12-25**. Goal: the same as our
 [Nokia G-2425G port](https://github.com/dtechterminal/g2425g-openwrt), which has
 the same chip. This table changes with every step.
 
@@ -39,8 +39,9 @@ the same chip. This table changes with every step.
 | Internet through WiFi or USB | 🧪 | through a VPN only |
 | Lamps, reset and WPS buttons | 🧪 | set up from the stock firmware, not looked at yet |
 | USB | 🧪 | may have no power: no switch for it was found |
-| Fibre (GPON) | 🧪 | **registered on Hathway's live network on 2026-12-24**: the exchange accepts the router and sets up the Internet service. In the image: up by itself after a restart. A long run and speeds are not tested |
-| Bridge mode over the fibre | 🧪 | a device behind the bridge gets answers from Hathway's PPPoE servers. Not tested yet: a session dialled by a router behind it. Settings: [notes/fibre.md](notes/fibre.md) |
+| Fibre (GPON) | 🧪 | **registered on Hathway's live network on 2026-12-24**: the exchange accepts the router and sets up the Internet service. In the image: up by itself after a restart. 26 minutes without a fault so far; longer runs and speeds are not tested |
+| Bridge mode over the fibre | 🧪 | in the web UI (Settings, Internet) and shown there. A device behind the bridge gets answers from Hathway's PPPoE servers. Not tested yet: a session dialled by a router behind it. Settings: [notes/fibre.md](notes/fibre.md) |
+| Provider's remote management (TR-069) | 🧪 | in the image, off by default; not tried |
 | TEL port, on the models that have one | ❌ | not started. The router used here has none |
 | Releases with updates in the web UI | ❌ | none published yet |
 
@@ -48,7 +49,7 @@ the same chip. This table changes with every step.
 
 More: [WiFi](screenshots/wifi.png), [topology](screenshots/topology.png),
 [encrypted DNS](screenshots/dns-over-https.png),
-[ports](screenshots/ports.png), [management](screenshots/management.png).
+[ports](screenshots/ports.png), [bridge mode](screenshots/bridge-mode.png), [management](screenshots/management.png).
 
 Testers: [thread on broadband.forum](https://broadband.forum/threads/237032/).
 

@@ -1,6 +1,6 @@
 # The fibre: registering, and bridge mode
 
-State on 2026-12-24, one router on Hathway: registered, the Internet service
+State on 2026-12-25, one router on Hathway: registered, the Internet service
 set up by the exchange, and PPPoE discovery answered, also for a device behind
 the bridge. All of it is in the image: after an upgrade the router registered
 by itself, 12 seconds after the fibre service started.
@@ -31,22 +31,28 @@ service g2425g-fibre stop        # laser off
 LAN 1 carries the Internet to the router behind it, untagged, as with the stock
 firmware. LAN 2 and the WiFi stay on this router's own network, to manage it.
 
+In the web UI: Settings, Internet, Bridge Mode; it finds the VLAN by itself. The
+same by hand, in the form the web UI knows:
+
 ```sh
 uci del_list network.@device[0].ports=lan1
-uci set network.isp_dev=device
-uci set network.isp_dev.name=br-isp
-uci set network.isp_dev.type=bridge
-uci add_list network.isp_dev.ports=lan1
-uci add_list network.isp_dev.ports=pon0.202
-uci set network.isp_dev.stp=0
-uci set network.isp_dev.igmp_snooping=0
-uci set network.isp_dev.ipv6=0
-uci set network.isp=interface
-uci set network.isp.device=br-isp
-uci set network.isp.proto=none
+uci set network.br_wan=device
+uci set network.br_wan.name=br-wan
+uci set network.br_wan.type=bridge
+uci add_list network.br_wan.ports=lan1
+uci add_list network.br_wan.ports=pon0.202
+uci set network.br_wan.stp=0
+uci set network.br_wan.igmp_snooping=0
+uci set network.br_wan.ipv6=0
+uci set network.wan=interface
+uci set network.wan.device=br-wan
+uci set network.wan.proto=none
 uci commit network
 service network reload
 ```
+
+The router was set up by hand this way; the web UI shows it as its own bridge
+mode. Its button to switch the mode on has not been pressed here.
 
 Never put `pon0.202` and your home network into one bridge.
 
