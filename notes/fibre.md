@@ -4,7 +4,8 @@ State on 2026-12-25, one router on Hathway: registered, the Internet service
 set up by the exchange, and PPPoE discovery answered, also for a device behind
 the bridge. All of it is in the image: after an upgrade the router registered
 by itself, 12 seconds after the fibre service started.
-Not tried yet: a session dialled by a router behind it, speed, a long run.
+A UniFi router behind the bridge dials in and is online. Not tried yet: a run of
+days, and a PPPoE login by this router itself.
 
 The first start reads the serial number and PLOAM password from the unit's own
 flash (where stock keeps them; read only) into `/etc/config/g2425g-gpon`, which
@@ -55,6 +56,24 @@ The router was set up by hand this way; the web UI shows it as its own bridge
 mode. Its button to switch the mode on has not been pressed here.
 
 Never put `pon0.202` and your home network into one bridge.
+
+### Measured
+
+2026-12-25, one evening, from the UniFi router over its PPPoE session, against
+Cloudflare. The speed Hathway sells on this line is not known here, and stock was
+not measured, so these are not the limits of the router.
+
+| | |
+|---|---|
+| Down, 6 streams | 447 Mbit/s |
+| Up, 1 stream / 6 streams | 373 / 299 Mbit/s |
+| Ping to 1.1.1.1, idle / during the upload | 2.6 ms / 3.9 ms on average, 15 ms at most |
+| Packets of 1492 bytes | pass |
+| Busiest processor core, upload | about two thirds |
+
+The bridge runs in software. During uploads 0.1 to 0.3 % of the frames are dropped
+(`dp_tx_drop`): the driver drops a frame when its transmit queue to the fibre is
+full. No fault of the fibre in that time.
 
 On the router behind it: PPPoE with your login and the service name `HATHWAY`.
 UniFi has no field for the service name: on the console it is the line

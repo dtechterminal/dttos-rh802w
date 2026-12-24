@@ -39,8 +39,9 @@ the same chip. This table changes with every step.
 | Internet through WiFi or USB | 🧪 | through a VPN only |
 | Lamps, reset and WPS buttons | 🧪 | set up from the stock firmware, not looked at yet |
 | USB | 🧪 | may have no power: no switch for it was found |
-| Fibre (GPON) | 🧪 | **registered on Hathway's live network on 2026-12-24**: the exchange accepts the router and sets up the Internet service. In the image: up by itself after a restart. 26 minutes without a fault so far; longer runs and speeds are not tested |
-| Bridge mode over the fibre | 🧪 | in the web UI (Settings, Internet) and shown there. A device behind the bridge gets answers from Hathway's PPPoE servers. Not tested yet: a session dialled by a router behind it. Settings: [notes/fibre.md](notes/fibre.md) |
+| Fibre (GPON) | 🧪 | **registered on Hathway's live network on 2026-12-24**: the exchange accepts the router and sets up the Internet service. In the image: up by itself after a restart. 30 minutes without a fault so far, full load included; a run of days is not tested |
+| Bridge mode over the fibre | ✅ | **a UniFi router on LAN 1 is online over Hathway (PPPoE) since 2026-12-25**: 447 Mbit/s down, 373 up, 2.6 ms to 1.1.1.1, full-size packets pass. Set by hand; the web UI shows it, its own button is not tried. Settings: [notes/fibre.md](notes/fibre.md) |
+| PPPoE over the fibre by the router itself | 🧪 | reaches Hathway's servers; a login is not tried. The speed of hardware NAT on the fibre is therefore open |
 | Provider's remote management (TR-069) | 🧪 | in the image, off by default; not tried |
 | TEL port, on the models that have one | ❌ | not started. The router used here has none |
 | Releases with updates in the web UI | ❌ | none published yet |
