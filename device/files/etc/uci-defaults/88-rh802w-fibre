@@ -1,0 +1,47 @@
+#!/bin/sh
+# The fibre settings of this router, once each: what is already set stays.
+# Before 89-g2425g-fibre-wan, which puts the Internet on the fibre on a router
+# that was never set up.
+
+# Who we are to the exchange: the unit's own serial number and PLOAM password,
+# where the stock firmware keeps them (read-only, "reservearea"). In our
+# settings they are an identity typed in by the owner, because the driver
+# itself only knows the Nokia's factory record.
+R=${RH802W_TEST_MTD:-}
+if [ -z "$(uci -q get g2425g-gpon.identity.serial)" ]; then
+	mtd=${R:-/dev/$(sed -n 's/^\(mtd[0-9]*\):.*"reservearea"$/\1/p' /proc/mtd)}
+	at() { dd if="$mtd" bs=4 skip=$(($1 / 4)) count="$2" 2>/dev/null | tr -d '\000\377'; }
+	serial=$(at 0x14029c 3 | grep -xE '[A-Z]{4}[0-9A-F]{8}')
+	password=$(at 0x1402bc 3 | grep -xE '[ -~]{1,10}')
+	if [ -n "$serial" ]; then
+		uci -q get g2425g-gpon.identity >/dev/null || uci set g2425g-gpon.identity=identity
+		uci set g2425g-gpon.identity.serial="$serial"
+		[ -z "$password" ] || uci set g2425g-gpon.identity.ploam_password="$password"
+		uci set g2425g-gpon.identity.hw_version=V2.1
+		uci commit g2425g-gpon
+	else
+		logger -t rh802w-fibre "no fibre serial number in reservearea: set it in the web UI"
+	fi
+fi
+
+# What the exchange asks over OMCI: the answers of the stock firmware. No
+# automatic network settings from it: that part needs the TR-069 package.
+if [ -z "$(uci -q get g2425g-omci.profile.mib)" ] && uci -q get g2425g-omci.profile >/dev/null; then
+	uci -q batch <<-U
+	set g2425g-omci.main.apply='0'
+	set g2425g-omci.profile.mib='rh802w'
+	set g2425g-omci.profile.vendor_id='ZTEG'
+	set g2425g-omci.profile.product_code='8028'
+	set g2425g-omci.profile.equipment_id='RH821GWV-DG'
+	set g2425g-omci.wan.lan_ifnames='lan1 lan2'
+	set g2425g-omci.wan.wan2_vlan='0'
+	set g2425g-omci.@image[0].version='V2.1.1P1T7'
+	set g2425g-omci.@image[1].version='V2.1.1P1T6'
+	delete g2425g-omci.@image[5]
+	delete g2425g-omci.@image[4]
+	delete g2425g-omci.@image[3]
+	delete g2425g-omci.@image[2]
+	commit g2425g-omci
+	U
+fi
+exit 0

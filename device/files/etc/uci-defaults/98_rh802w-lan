@@ -11,5 +11,8 @@
 uci -q delete network.lan.netmask
 uci -q delete network.lan.ipaddr
 uci add_list network.lan.ipaddr="$pi_ip/24"
+# OpenWrt switches spanning tree on for the LAN bridge. With the router plugged
+# into a UniFi switch that blocked the socket again every second.
+uci -q set network.@device[0].stp=0
 uci commit network
 exit 0

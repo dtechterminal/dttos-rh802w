@@ -7,7 +7,8 @@ Read `README.md` and `notes/board-facts.md` first: hardware, flash layout, rules
 - Images built here hold the WiFi password of the first start (`dist/wifi.txt`,
   `device/files/etc/rh802w-wifi-key`). Never commit or publish either. Never
   start with an open WiFi: root has no password yet. After a change there run
-  `tests/first-boot-wifi.sh`.
+  `tests/first-boot-wifi.sh`. After a change to the fibre settings of the first
+  start: `tests/first-boot-fibre.sh`.
 - `backups/` holds secrets. Never commit it or quote passwords, serial
   numbers, MAC addresses or WAN addresses from it.
 - This repository is public. The status table in `README.md` says what works on
@@ -15,8 +16,8 @@ Read `README.md` and `notes/board-facts.md` first: hardware, flash layout, rules
   the thing it describes. Say so wherever something is not tested on hardware.
 - This repository holds only what is different on this router. A change that
   suits every router goes into the parent, DTTOS-wrt-main.
-- The laser must never transmit by accident. No fibre package in the image
-  until it is meant to be there (`DROP_PACKAGES`; the build checks it). GPIO 16
+- The laser must never transmit by accident. Never the Nokia's laser driver in
+  the image (`DROP_PACKAGES`, `DROP_FILES`; the build checks it). GPIO 16
   high holds the laser off, low lets it send: only the fibre driver may drive
   it low, and only while the exchange asks for it.
 - bootloader, romfile, slot 1 and reservearea stay read-only.

@@ -11,11 +11,13 @@ PRODUCT="Richerlink RH802W"
 PROFILES="richerlink_rh802w"
 
 # Packages of the G-2425G config left out here:
-# - the fibre: this board's laser chip looks like an EN7571, not the
-#   G-2425G's UX3320, so our laser driver must never be on it;
+# - the G-2425G's laser driver (UX3320) and the receive-only fibre tools. This
+#   board has an EN7571; its driver comes in through g2425g-gpon-onu;
 # - the phone port and everything on top of it (Asterisk, TR-069): the
 #   unit we have has no phone port. Some models do; that is not started.
-DROP_PACKAGES='(kmod-)?g2425g-(gpon|omci|onu|optics|pon|sif|fxs|voice|cwmp|ims|dxs)[a-z0-9-]*|(kmod-)?en75xx-[a-z0-9-]+|asterisk[a-z0-9-]*|easycwmp|lib(opencore-amr|vo-amr)[a-z]*'
+DROP_PACKAGES='(kmod-)?g2425g-(fxs|voice|cwmp|ims|dxs)[a-z0-9-]*|kmod-g2425g-(optics|optics-en7571|onu-optics|pon-phy|gpon-rxmon)|(kmod-)?en75xx-[a-z0-9-]+|asterisk[a-z0-9-]*|easycwmp|lib(opencore-amr|vo-amr)[a-z]*'
+# The same as files: the build looks into the finished image for them
+DROP_FILES='/(gpon-rxmon|ux3320[a-z-]*|en7571|phy-airoha-xpon|phy-airoha-xpon-en7528|drv_tapi_dxs|slic-dxs[a-z0-9-]*)\.ko$|^usr/s?bin/asterisk$'
 
 # The .trx: kernel in the first 4 MB, one block with the start mark
 # (rh802w-boot-guard), UBI behind it. It is written linearly

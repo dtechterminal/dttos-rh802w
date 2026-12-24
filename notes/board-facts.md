@@ -305,7 +305,8 @@ On a PC, not on a router:
   load address, and the CRC is right. Our length covers the 4 MB kernel part
   only, not the start mark behind it.
 - The compressed kernel is 259 KB below the limit, and the `.trx` fits slot 2.
-- No fibre, laser, phone or TR-069 package or kernel module in it.
+- No Nokia laser driver, phone or TR-069 package in it. The fibre parts for this
+  board's EN7571 are in since the evening of 2026-12-24.
 - In the emulator, the unit's own bootloader code starts it from slot 2: our
   stub marks the start, and the kernel unpacks itself and is entered. A second
   start without a good mark sets the choice to `0`, and the next one is stock.

@@ -62,7 +62,8 @@ installer compares it. It erases what the old OpenWrt left behind slot 2.
 - **WiFi that does not come up**, when there is no cable either. Nobody can
   connect then, so stock comes back after 10 minutes. WiFi has never been tried
   on this board.
-- **The laser.** Leave the fibre unplugged with the cap on.
+- **The laser.** The device tree holds it off until the fibre driver starts. For
+  a first test of a new kernel still leave the fibre unplugged with the cap on.
 
 If one of these happens, only a serial cable helps. **So not on a router you
 need.**

@@ -2,8 +2,20 @@
 
 State on 2026-12-24, one router on Hathway: registered, the Internet service
 set up by the exchange, and PPPoE discovery answered, also for a device behind
-the bridge. The drivers were loaded by hand; the image does not have them yet.
+the bridge. All of it is in the image: after an upgrade the router registered
+by itself, 12 seconds after the fibre service started.
 Not tried yet: a session dialled by a router behind it, speed, a long run.
+
+The first start reads the serial number and PLOAM password from the unit's own
+flash (where stock keeps them; read only) into `/etc/config/g2425g-gpon`, which
+only root can read. The link comes up when something in the network settings uses
+`pon0`; on a router that was never set up that is the Internet interface.
+
+```sh
+ubus call cortex.gpon status     # light, state (O5 = registered), faults
+logread -e g2425g-fibre          # what the link did
+service g2425g-fibre stop        # laser off
+```
 
 ## What Hathway wants here
 

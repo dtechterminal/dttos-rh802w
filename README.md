@@ -5,9 +5,9 @@ the fibre router Hathway hands out in India. It goes into the router's second
 firmware slot. The stock firmware stays in the first, and the router goes back
 to it by itself when OpenWrt fails to start.
 
-> **Experimental.** Tried on one router. The fibre works on it with drivers
-> loaded by hand, they are not in the image yet. No images are published yet:
-> build your own.
+> **Experimental.** Tried on one router. With the fibre plugged in, OpenWrt
+> registers at the exchange by itself, with the unit's own serial number. No
+> images are published yet: build your own.
 
 ## Status
 
@@ -38,8 +38,8 @@ the same chip. This table changes with every step.
 | Internet through a LAN socket, WiFi or USB | 🧪 | so far only through a VPN: the router and a client behind its NAT were online. Not tried with DHCP or PPPoE |
 | Lamps, reset and WPS buttons | 🧪 | set up from the stock firmware, not looked at yet |
 | USB | 🧪 | may have no power: no switch for it was found |
-| Fibre (GPON) | 🧪 | **registered on Hathway's live network on 2026-12-24**: the exchange accepts the router and sets up the Internet service. So far with drivers loaded by hand; next: into the image |
-| Bridge mode over the fibre | 🧪 | a device behind the bridge gets answers from Hathway's PPPoE servers. A session dialled by a router behind it is next. Settings: [notes/fibre.md](notes/fibre.md) |
+| Fibre (GPON) | 🧪 | **registered on Hathway's live network on 2026-12-24**: the exchange accepts the router and sets up the Internet service. In the image: up by itself after a restart. A long run and speeds are not tested |
+| Bridge mode over the fibre | 🧪 | a device behind the bridge gets answers from Hathway's PPPoE servers. Not tested yet: a session dialled by a router behind it. Settings: [notes/fibre.md](notes/fibre.md) |
 | TEL port, on the models that have one | ❌ | not started. The router used here has none |
 | Releases with updates in the web UI | ❌ | none published yet |
 
