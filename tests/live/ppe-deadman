@@ -1,0 +1,43 @@
+#!/bin/sh /etc/rc.common
+# For trying hardware NAT (the PPE) on a router; not part of the image. The
+# image's own watchdog checks nothing while the router has no gateway, so a
+# stuck PPE would leave the LAN dead. This one wants a sign of life over the
+# cable from a PC, every minute or so:
+#
+#   ssh root@192.168.10.1 'cut -d. -f1 /proc/uptime >/tmp/ppe-alive'
+#
+# None for 300 seconds (the first one by 700 seconds after the start, when
+# boot-guard is long done): PPE off, restart. It does nothing without the PPE.
+#
+#   in:   copy it to /etc/init.d/ppe-deadman, chmod 755, .../ppe-deadman enable
+#   out:  .../ppe-deadman disable; rm /etc/init.d/ppe-deadman /tmp/ppe-alive
+#         (removing /etc/init.d/ppe-deadman also ends a running one)
+START=98
+
+ALIVE=${ALIVE:-/tmp/ppe-alive}
+STATE=${STATE:-/etc/econet-ppe}
+SELF=${SELF:-/etc/init.d/ppe-deadman}
+PARAM=${PARAM:-/sys/module/econet_eth/parameters/en75_ppe}
+UPTIME=${UPTIME:-/proc/uptime}
+
+watch() {
+	local up last
+
+	while sleep 10; do
+		[ -e "$SELF" ] || return 0
+		up=$(cut -d. -f1 "$UPTIME")
+		last=$(cat "$ALIVE" 2>/dev/null)
+		case $last in ''|*[!0-9]*) last=400 ;; esac
+		[ $((up - last)) -ge 300 ] || continue
+		logger -t ppe-deadman "no sign of life over the cable: PPE off, restart"
+		echo off >"$STATE"
+		sync
+		reboot -f
+		return 1
+	done
+}
+
+start() {
+	[ "$(cat "$PARAM" 2>/dev/null)" = Y ] || return 0
+	watch </dev/null >/dev/null 2>&1 &
+}

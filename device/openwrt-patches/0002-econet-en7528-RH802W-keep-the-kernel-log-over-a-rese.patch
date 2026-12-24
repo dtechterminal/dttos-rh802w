@@ -1,0 +1,85 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: dttos <dttos@localhost>
+Date: Thu, 24 Dec 2026 18:12:37 +0530
+Subject: [PATCH] econet: en7528: RH802W: keep the kernel log over a reset,
+ restart on lockups
+
+The hardware NAT's safety latch asks pstore how the last start ended. This
+board had no ramoops, so every end that was not a clean restart, a power cut
+included, counted as a hang and would switch hardware NAT off.
+
+A soft lockup did not restart the router either: procd goes on feeding the
+watchdog from another CPU. softlockup_panic=1, as on the Nokia G-2425G.
+
+Not tested on a router: whether RAM outlives this bootloader's DRAM setup.
+Its code does not write to that MiB. If RAM is lost, a hang looks like a
+power cut, and only the third one in a row switches hardware NAT off.
+
+Co-Authored-By: Claude Code <noreply@anthropic.com>
+---
+ .../econet/dts/en7528_richerlink_rh802w.dts   | 31 ++++++++++++++++++-
+ target/linux/econet/image/en7528.mk           |  3 +-
+ 2 files changed, 32 insertions(+), 2 deletions(-)
+
+diff --git a/target/linux/econet/dts/en7528_richerlink_rh802w.dts b/target/linux/econet/dts/en7528_richerlink_rh802w.dts
+index f5edf0d..7fe4ece 100644
+--- a/target/linux/econet/dts/en7528_richerlink_rh802w.dts
++++ b/target/linux/econet/dts/en7528_richerlink_rh802w.dts
+@@ -38,14 +38,43 @@
+ 		reg = <0x00000000 0x0f000000>;
+ 	};
+ 
++	reserved-memory {
++		#address-cells = <1>;
++		#size-cells = <1>;
++		ranges;
++
++		/*
++		 * Kernel log and crash records that outlive a reset, in uncached
++		 * RAM (mem-type 1): the last MiB of what Linux does not use, the
++		 * same place as on the Nokia G-2425G. The hardware NAT's safety
++		 * latch (/lib/preinit/05_wait_lan) reads from it whether the last
++		 * start ended in a hang or in a power cut. The bootloader's code
++		 * does not write there, the stock kernel may. Not tested on a
++		 * router: whether the RAM outlives the bootloader's DRAM setup.
++		 */
++		ramoops@ff00000 {
++			compatible = "ramoops";
++			reg = <0x0ff00000 0x100000>;
++			no-map;
++			record-size = <0x10000>;
++			console-size = <0x80000>;
++			pmsg-size = <0x10000>;
++			mem-type = <1>;
++		};
++	};
++
+ 	chosen {
+ 		stdout-path = "/serial@1fbf0000:115200";
+ 		/*
+ 		 * The boot stub leaves the watchdog running and the kernel
+ 		 * feeds it only until then: if init has not taken it over
+ 		 * after this many seconds, the router resets.
++		 *
++		 * softlockup_panic: with a CPU stuck in the network driver
++		 * procd on another one goes on feeding the watchdog, so make a
++		 * lockup a panic, which restarts.
+ 		 */
+-		bootargs = "watchdog.open_timeout=120";
++		bootargs = "watchdog.open_timeout=120 softlockup_panic=1";
+ 	};
+ 
+ 	/* The timer/watchdog block ticks at half this rate: 112.5 MHz. */
+diff --git a/target/linux/econet/image/en7528.mk b/target/linux/econet/image/en7528.mk
+index d0c67ee..62a35a8 100644
+--- a/target/linux/econet/image/en7528.mk
++++ b/target/linux/econet/image/en7528.mk
+@@ -146,6 +146,7 @@ define Device/richerlink_rh802w
+   KERNEL := kernel-bin | append-dtb | rh802w-boot-guard | lzma | \
+     check-size 3900k | kernel-trx | rh802w-boot-mark
+   KERNEL_INITRAMFS := kernel-bin | append-ram-dtb | check-size 15m
+-  DEVICE_PACKAGES := kmod-usb3 kmod-mt7603 kmod-mt7615e kmod-mt7663-firmware-ap
++  DEVICE_PACKAGES := kmod-usb3 kmod-mt7603 kmod-mt7615e \
++    kmod-mt7663-firmware-ap kmod-ramoops
+ endef
+ TARGET_DEVICES += richerlink_rh802w
