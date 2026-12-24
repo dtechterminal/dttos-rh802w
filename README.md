@@ -26,13 +26,16 @@ the same chip. This table changes with every step.
 | LAN, 2 × 1 Gbit/s | ✅ | both sockets carry traffic: LAN 2 the home network, LAN 1 the bridge to the fibre |
 | WiFi 2.4 and 5 GHz | ✅ | a laptop joined both (WPA2). 2.4 GHz about 50 Mbit/s, 5 GHz close to the router: 616 Mbit/s to it, at least 340 from it. From further away 110 to 210 |
 | Web UI | 🧪 | its pages open without an error (23 looked at); few settings changed through it yet |
-| Firmware page: slots, keep OpenWrt, return to stock | 🧪 | "Return to stock" pressed on 2026-12-25: the router restarted into the stock firmware. "Keep OpenWrt" is not pressed yet, only the command behind it was used |
+| Firmware page: slots, keep OpenWrt, return to stock | ✅ | both buttons pressed on 2026-12-25: "Return to stock" restarted into the stock firmware, "Keep OpenWrt" made a fresh install stay, also after a restart |
 | WireGuard | ✅ | 91 Mbit/s down, 112 up for a client on the LAN |
 | Ad blocking, encrypted DNS | ✅ | for the router and a client; 49,827 names blocked with one list |
 | SQM (cake) | ✅ | 16 Mbit/s of data at a limit of 20, both ways |
 | Speed test, clock from the Internet, package lists | ✅ | |
 | File sharing (SMB) | ✅ | a folder in memory: 40 MB there and back unchanged, about 390 and 240 Mbit/s over WiFi. A USB disk is not tried |
-| Multi-WAN, UPnP, dynamic DNS and the rest of DTTOS | 🧪 | in the image, as on the Nokia; not tried here |
+| UPnP, port forwarding | ✅ | tried on 2026-12-25 between a PC outside and a Mac on LAN 2: ports open and close through UPnP and NAT-PMP; asking for another device or a low port is refused; a manual forward works from both sides. The outside was a test network, not the Internet |
+| Dynamic DNS | ✅ | an outdated and a changed address were both reported to a test provider within seconds. No real provider tried |
+| Multi-WAN | ✅ | on two test lines: when the Internet behind the first failed, a Mac was back over the second after 20 seconds, and returned without a gap; load balancing used both |
+| The rest of DTTOS | 🧪 | in the image, as on the Nokia; not tried here |
 | Hardware crypto engine | ✅ | all 32 algorithms pass the kernel's own tests; speed not measured |
 | Routing in software | ✅ | 490 to 630 Mbit/s through NAT, processor 60 % busy |
 | Hardware NAT | 🧪 | 927 Mbit/s with the processor 98 % idle; 30 minutes of full load without an error. Still off by default: only tried in and out by one socket |
