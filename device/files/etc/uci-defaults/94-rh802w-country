@@ -1,0 +1,38 @@
+#!/bin/sh
+# The WiFi country, kept over upgrades. Its one home is cortex.setup.country
+# (the setup page and Settings > WiFi write it there and to every radio); this
+# puts it back on radios that lost it, for example when an upgrade makes a new
+# /etc/config/wireless. Without a country 5 GHz stays off or at a few dBm.
+# The shared 94-g2425g-country does this for the Nokia; it needs a file of the
+# voice package, which is not in this image.
+#
+# One difference: Settings > System changes the radios only. So when all radios
+# agree on a country that is not the image's own (/etc/board.json), that is the
+# owner's newer choice, and the home is changed instead.
+#
+# Runs at the first start of every image, before the radios come up. Nothing
+# to do while no country was ever picked.
+home=cortex.setup.country
+
+code() { printf '%s' "$1" | tr 'a-z' 'A-Z' | grep -x '[A-Z][A-Z]'; }
+
+want=$(code "$(uci -q get "$home")") || exit 0
+image=$(jsonfilter -i /etc/board.json -e '@.wlan.defaults.country' 2>/dev/null)
+radios=$(uci -q show wireless | sed -n "s/^wireless\.\([^.=]*\)=wifi-device$/\1/p")
+[ -n "$radios" ] || exit 0
+
+all=$(for r in $radios; do code "$(uci -q get "wireless.$r.country")" || echo none; done | sort -u)
+case $all in
+"$want" | "$image") ;;
+[A-Z][A-Z])
+	uci set "$home=$all"
+	uci commit cortex
+	exit 0
+	;;
+esac
+
+for r in $radios; do
+	[ "$(uci -q get "wireless.$r.country")" = "$want" ] || uci set "wireless.$r.country=$want"
+done
+[ -z "$(uci -q changes wireless)" ] || uci commit wireless
+exit 0

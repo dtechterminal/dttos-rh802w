@@ -19,7 +19,7 @@ Read `README.md` and `notes/board-facts.md` first: hardware, flash layout, rules
 - bootloader, romfile, slot 1 and reservearea stay read-only.
 - Every start of OpenWrt must end in stock when it fails, without a serial
   cable: `notes/going-back-to-stock.md`. After a change there run
-  `tests/boot-guard.sh`. Do not change the stub without running it against the
+  `tests/boot-guard.sh` and `tests/web-firmware-page.sh`. Do not change the stub without running it against the
   bootloader's code in an emulator.
 - After a change to `device/openwrt-patches/`, the tree in `openwrt/` must have
   the same commits, or be deleted: the build compares them.

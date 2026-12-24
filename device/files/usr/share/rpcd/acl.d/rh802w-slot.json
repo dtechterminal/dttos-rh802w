@@ -1,0 +1,15 @@
+{
+	"rh802w-slot": {
+		"description": "Richerlink RH802W firmware slots: show the slot state, keep OpenWrt or return to the stock firmware",
+		"read": {
+			"ubus": {
+				"g2425g.slot": [ "status" ]
+			}
+		},
+		"write": {
+			"ubus": {
+				"g2425g.slot": [ "keep", "revert", "keepalive" ]
+			}
+		}
+	}
+}
