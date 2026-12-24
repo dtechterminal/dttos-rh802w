@@ -19,14 +19,15 @@ the same chip. This table changes with every step.
 | | | |
 |---|---|---|
 | Install from the running stock firmware, no serial cable | ✅ | also again after going back to stock |
-| Going back to stock | ✅ | by hand, and by itself after a kernel crash in the trial start |
+| Going back to stock | ✅ | by hand, and by itself after a kernel crash, a frozen processor and a missing root filesystem. Not tried: a damaged kernel |
 | Upgrade (`sysupgrade`) | ✅ | with and without keeping the settings |
 | Crash logs that outlive a restart | ✅ | |
 | LAN, 2 × 1 Gbit/s | ✅ | both sockets had a link, only LAN 2 was used with OpenWrt |
 | WiFi 2.4 and 5 GHz | ✅ | a laptop joined both (WPA2). 2.4 GHz about 50 Mbit/s, 5 GHz 110 to 210 Mbit/s. 5 GHz should be faster: many frames are sent twice, the cause is open |
 | Web UI | 🧪 | its pages open without an error (23 looked at); few settings changed through it yet |
 | Firmware page: slots, keep OpenWrt, return to stock | 🧪 | the part behind it answers on the router |
-| VPN, ad blocking, SQM, multi-WAN and the rest of DTTOS | 🧪 | in the image, as on the Nokia; not tried one by one |
+| VPN, ad blocking, SQM, multi-WAN and the rest of DTTOS | 🧪 | in the image, as on the Nokia. The services run and a WireGuard interface and a cake queue can be set up; no traffic through them yet |
+| Hardware crypto engine | ✅ | all 32 algorithms pass the kernel's own tests; speed not measured |
 | Routing in software | ✅ | 490 to 630 Mbit/s through NAT, processor 60 % busy |
 | Hardware NAT | 🧪 | 927 Mbit/s with the processor 98 % idle; 30 minutes of full load without an error. Still off by default: only tried in and out by one socket |
 | Internet through a LAN socket, WiFi or USB | 🧪 | not tried with a real connection |

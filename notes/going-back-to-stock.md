@@ -1,9 +1,16 @@
 # Going back to stock by itself, and installing without a serial cable
 
 Tried on one router (2026-12-24): the installer, a good first start, going back
-by hand, and going back by itself after a kernel crash in the trial start. Not
-tried: a hang that only the watchdog ends, a damaged kernel, a missing root
-filesystem.
+by hand, and going back by itself after each of these:
+
+- a kernel crash in the trial start;
+- all processor cores frozen with interrupts off in the trial start, which only
+  the hardware watchdog can end: stock answered 90 seconds later;
+- a start without a root filesystem, after OpenWrt had been marked good: stock
+  answered 85 seconds after the restart.
+
+Not tried: a damaged kernel. There the bootloader alone decides, and if it did
+not, only a serial cable would help.
 
 ## How it works
 
@@ -52,8 +59,6 @@ installer compares it. It erases what the old OpenWrt left behind slot 2.
   seen. With another one it calls nothing, and there is no way back. The
   installer refuses such a unit. That it works on the real flash chip is not
   proven: the emulator has no flash chip.
-- **A watchdog that does not work.** Stock restarts this board with the same
-  watchdog, so it should.
 - **WiFi that does not come up**, when there is no cable either. Nobody can
   connect then, so stock comes back after 10 minutes. WiFi has never been tried
   on this board.
