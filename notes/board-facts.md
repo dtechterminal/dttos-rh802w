@@ -231,6 +231,12 @@ What was seen:
 - A kernel crash on purpose in the trial start (`sysrq c`): stock comes back by
   itself in about a minute.
 - Installed again from stock after that, twice.
+- The memory for the kernel log keeps its content over `reboot -f` and over a
+  kernel crash (`console-ramoops-0`, `dmesg-ramoops-0`). A crash after the
+  start was marked good comes back to OpenWrt.
+- The slot backend of the web UI answers (`ubus call g2425g.slot status`).
+- Once the stock firmware restarted by itself while its flash was being copied
+  over SSH. The reason is not known.
 - No fibre module is loaded, and nothing uses GPIO 16.
 
 Not tried: a hang that only the watchdog ends, the other LAN sockets, the lamps

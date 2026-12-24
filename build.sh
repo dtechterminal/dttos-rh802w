@@ -23,6 +23,8 @@ if [ -z "${PARENT_DIR:-}" ]; then
 elif [ "$(git -C "$PARENT_DIR" rev-parse HEAD)" != "$pin" ]; then
 	echo "note: $PARENT_DIR is not at parent.lock ($pin)" >&2
 fi
+# the links in install.sh and the release notes: ours, not the parent's default
+export REPO=${REPO:-dtechterminal/dttos-rh802w}
 export DEVICE_DIR=$TOP/device OPENWRT_DIR=${OPENWRT_DIR:-$TOP/openwrt} DIST=${DIST:-$TOP/dist}
 
 # WiFi on from the first start (device/files/etc/board.d/03_rh802w_wifi). Not in
