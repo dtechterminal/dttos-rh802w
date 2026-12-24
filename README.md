@@ -24,17 +24,23 @@ the same chip. This table changes with every step.
 | Crash logs that outlive a restart | ✅ | |
 | LAN, 2 × 1 Gbit/s | ✅ | both sockets had a link, only LAN 2 was used with OpenWrt |
 | WiFi 2.4 and 5 GHz | 🧪 | both on the air at full power with the factory calibration; no device has joined yet |
-| Web UI | 🧪 | answers; not clicked through yet |
+| Web UI | 🧪 | its pages open without an error (23 looked at); few settings changed through it yet |
 | Firmware page: slots, keep OpenWrt, return to stock | 🧪 | the part behind it answers on the router |
 | VPN, ad blocking, SQM, multi-WAN and the rest of DTTOS | 🧪 | in the image, as on the Nokia; not tried one by one |
 | Routing in software | ✅ | 490 to 630 Mbit/s through NAT, processor 60 % busy |
-| Hardware NAT | 🧪 | 927 Mbit/s with the processor 98 % idle. Still off by default: endurance test running, and only tried in and out by one socket |
+| Hardware NAT | 🧪 | 927 Mbit/s with the processor 98 % idle; 30 minutes of full load without an error. Still off by default: only tried in and out by one socket |
 | Internet through a LAN socket, WiFi or USB | 🧪 | not tried with a real connection |
 | Lamps, reset and WPS buttons | 🧪 | set up from the stock firmware, not looked at yet |
 | USB | 🧪 | may have no power: no switch for it was found |
 | Fibre (GPON) | 🚧 | a driver for receiving only is written, not tried. The transmitter stays locked until its off switch has been measured |
 | TEL port, on the models that have one | ❌ | not started. The router used here has none |
 | Releases with updates in the web UI | ❌ | none published yet |
+
+![Dashboard during the hardware NAT test](screenshots/dashboard.png)
+
+More: [WiFi](screenshots/wifi.png), [topology](screenshots/topology.png),
+[encrypted DNS](screenshots/dns-over-https.png),
+[ports](screenshots/ports.png), [management](screenshots/management.png).
 
 Details and evidence: [notes/board-facts.md](notes/board-facts.md).
 
