@@ -191,9 +191,16 @@ What was seen:
 - One LAN socket works (`lan2`). SSH and the web server answer.
 - Both radios start and broadcast. **They had no calibration** (wrong offsets,
   see Flash): 5 GHz was limited to 3 dBm. No device has joined yet.
+- With the right offsets, installed by `sysupgrade` over the first image, the
+  calibration is found: 5 GHz 30 dBm, 2.4 GHz 23 dBm.
+- `boot-guard stock` and a restart: stock is back in a minute. The start flag
+  is `0` again; bootloader and slot 1 are unchanged.
+- A kernel crash on purpose in the trial start (`sysrq c`): stock comes back by
+  itself in about a minute.
+- Installed again from stock after that, twice.
 - No fibre module is loaded, and nothing uses GPIO 16.
 
-Not tried: going back to stock, `sysupgrade`, the other LAN sockets, the lamps
+Not tried: a hang that only the watchdog ends, the other LAN sockets, the lamps
 and buttons, USB. The light from the fibre socket was not measured.
 
 ## What was checked on the images (2026-12-24)

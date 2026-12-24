@@ -6,7 +6,7 @@
 DUMP_DIR holds a copy of the unit's whole flash: /proc/mtd as proc_mtd.txt and
 every partition as mtd<N>-<name>.bin. OUT_DIR gets the files for
 the router: they hold that unit's data, never share them or commit them.
-Nothing here talks to a router. See notes/install-without-serial.md.
+Nothing here talks to a router. See notes/going-back-to-stock.md.
 """
 import hashlib
 import pathlib
@@ -18,6 +18,7 @@ import zlib
 
 SLOT = 0x1800000
 FLAG = 0x200000                     # in reservearea
+BLOCK = 0x20000                     # one flash block
 GUARD = 0x400000                    # the start mark, in slot 2
 # the code of the bootloader the start stub was written for, without the
 # unit's own data behind it
@@ -64,8 +65,11 @@ def main():
     flag = data["reservearea"][FLAG:FLAG + 0x20000]
     if flag != b"0" + b"\xff" * 0x1FFFF:
         stop("the unit does not start from slot 1, or something else is stored next to the flag")
-    if data["yaffs"].count(b"\xff") != len(data["yaffs"]):
-        stop("the yaffs partition is not empty")
+    # empty, or the rest of an earlier OpenWrt: install.sh erases that
+    for at in range(0, len(data["yaffs"]), BLOCK):
+        block = data["yaffs"][at:at + BLOCK]
+        if block[:4] != b"UBI#" and block.count(b"\xff") != BLOCK:
+            stop("the yaffs partition holds something that is not from OpenWrt")
 
     trx = image.read_bytes()
     _, our_load = header(trx, "the image")
@@ -89,6 +93,7 @@ def main():
     (out / "reserve.old").write_bytes(r)
     r[FLAG] = ord("1")
     (out / "reserve.new").write_bytes(r)
+    (out / "blank").write_bytes(b"\xff" * BLOCK)
     (out / "flag0").write_text("0")
     (out / "flag1").write_text("1")
     shutil.copy(pathlib.Path(__file__).with_name("install.sh"), out / "install.sh")

@@ -1,8 +1,9 @@
 # Going back to stock by itself, and installing without a serial cable
 
-**Going back to stock has not been tried on a router.** That was tested on a PC
-only, with the unit's own bootloader code in an emulator. The installer and a
-good first start did work on one router (2026-12-24).
+Tried on one router (2026-12-24): the installer, a good first start, going back
+by hand, and going back by itself after a kernel crash in the trial start. Not
+tried: a hang that only the watchdog ends, a damaged kernel, a missing root
+filesystem.
 
 ## How it works
 
@@ -38,7 +39,9 @@ By hand: `boot-guard status`, `boot-guard keep`, `boot-guard stock` (the next
 start is stock). Or switch the router off about 20 seconds after switching it
 on, and on again.
 
-Once stock is back it stays. OpenWrt has to be installed again.
+Once stock is back it stays. OpenWrt has to be installed again, with a new copy
+of the flash: stock's list of partitions depends on what is in slot 2, and the
+installer compares it. It erases what the old OpenWrt left behind slot 2.
 
 ## What it cannot save
 
@@ -71,7 +74,7 @@ for the dump.
        install/prepare.py DUMP_DIR dist/openwrt-econet-en7528-richerlink_rh802w-squashfs-tclinux.trx OUT_DIR
 
    It stops when the unit is not like the one we know: bootloader, partitions,
-   slot 1's checksum and kernel length, start flag, empty yaffs. The output
+   slot 1's checksum and kernel length, start flag, yaffs empty or from OpenWrt. The output
    holds data of that unit: do not share it.
 3. Copy `OUT_DIR` to `/tmp/owrt` on the router and run
    `sh /tmp/owrt/install.sh`. It checks that it is the unit of the dump, writes

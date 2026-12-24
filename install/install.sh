@@ -10,18 +10,33 @@ FLAG=2097152
 stop() { echo "STOP: $*"; exit 1; }
 dev() { sed -n "s/^\(mtd[0-9]*\): .*\"$1\"\$/\/dev\/\1/p" /proc/mtd; }
 
-for f in slot2.bin mtd.txt boot.old reserve.old reserve.new flag0 flag1; do
+for f in slot2.bin blank mtd.txt boot.old reserve.old reserve.new flag0 flag1; do
 	[ -s $f ] || stop "$f is missing"
 done
 S2=`dev tclinux_slave`
 RA=`dev reservearea`
 BL=`dev bootloader`
+YA=`dev yaffs`
 
 # this unit, unchanged since its dump, and started from slot 1
 cat /proc/mtd > mtd.now
 cmp mtd.txt mtd.now || stop "not the unit of the dump (partitions)"
 cmp boot.old $BL || stop "not the unit of the dump (bootloader)"
 cmp reserve.old $RA || stop "not the unit of the dump, or it does not start from slot 1"
+
+# The rest of an earlier OpenWrt behind slot 2 would mix with the new one
+yaffs_blank() {
+	# 256 blocks. The stock shell cannot count
+	for a in 1 2 3 4; do for b in 1 2 3 4; do for c in 1 2 3 4; do for d in 1 2 3 4; do
+		cat blank
+	done; done; done; done | cmp - $YA > /dev/null 2>&1
+}
+[ -n "$YA" ] || stop "no yaffs partition"
+if ! yaffs_blank; then
+	echo "Erasing what an earlier OpenWrt left behind slot 2."
+	$MTD erase yaffs > erase.log 2>&1
+	yaffs_blank || stop "the yaffs partition could not be erased. The router still starts the stock firmware."
+fi
 
 echo "Writing slot 2. This takes some minutes. Do not switch off."
 ok=

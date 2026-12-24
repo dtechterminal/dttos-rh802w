@@ -1,9 +1,8 @@
 # DTTOS for the Richerlink RH802W (Hathway fibre router)
 
-Status: OpenWrt has started once on a router, from slot 2: the LAN works and
-both WiFi networks broadcast. That image had no WiFi calibration. The offsets
-are fixed since, and **the fixed image has not run on a router yet**. Going
-back to stock has not been tried on one either.
+Status: OpenWrt runs on a router, from slot 2. The LAN, both WiFi networks
+(calibrated), upgrades and going back to stock work, also by itself after a
+crash in the first start. No long-term use yet.
 [What was seen](notes/board-facts.md#first-start-on-the-router-2026-12-24),
 [installing](notes/going-back-to-stock.md),
 [testing from memory with a serial console](notes/first-test.md).
