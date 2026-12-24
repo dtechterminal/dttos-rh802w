@@ -204,10 +204,18 @@ version of that code (1.8, here 1.7).
 
 ## Hardware NAT
 
-Off, and **never tried here**. The packet engine is in the chip and the stock
-firmware uses it (`hw_nat.ko` is in its root filesystem). Our driver can
-forward between two LAN sockets, so also with a LAN socket as the Internet
-port, with VLAN and PPPoE. WiFi always goes through the processor.
+**Works, off by default** (2026-12-24). NAT through one LAN socket, in and out
+again, four TCP streams, measured with iperf3 from a PC on `lan2`:
+
+| | Speed | Processor idle |
+|---|---|---|
+| Software (with flow offload) | 488 to 634 Mbit/s | 39 % |
+| Hardware | 927 Mbit/s, the most the cable carries | 98 % |
+| Hardware, UDP with 200 byte packets | 300 Mbit/s, 1.2 % lost | 99 % |
+
+All flows were bound in the engine (`/sys/kernel/debug/econet_ppe/foe`). Not
+tried: between the two sockets, with a real Internet connection, with VLAN,
+PPPoE or IPv6. WiFi always goes through the processor.
 
 - `/etc/econet-ppe` is the switch: `on` or `off`, read at the next start. It is
   kept over an upgrade.

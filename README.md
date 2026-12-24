@@ -20,15 +20,15 @@ the same chip. This table changes with every step.
 |---|---|---|
 | Install from the running stock firmware, no serial cable | ✅ | also again after going back to stock |
 | Going back to stock | ✅ | by hand, and by itself after a kernel crash in the trial start |
-| Upgrade (`sysupgrade`) | ✅ | |
+| Upgrade (`sysupgrade`) | ✅ | with and without keeping the settings |
 | Crash logs that outlive a restart | ✅ | |
 | LAN, 2 × 1 Gbit/s | ✅ | both sockets had a link, only LAN 2 was used with OpenWrt |
 | WiFi 2.4 and 5 GHz | 🧪 | both on the air at full power with the factory calibration; no device has joined yet |
 | Web UI | 🧪 | answers; not clicked through yet |
 | Firmware page: slots, keep OpenWrt, return to stock | 🧪 | the part behind it answers on the router |
 | VPN, ad blocking, SQM, multi-WAN and the rest of DTTOS | 🧪 | in the image, as on the Nokia; not tried one by one |
-| Routing in software | ✅ | 470 Mbit/s through NAT, in and out by the same socket |
-| Hardware NAT | 🚧 | off by default, being tried |
+| Routing in software | ✅ | 490 to 630 Mbit/s through NAT, processor 60 % busy |
+| Hardware NAT | 🧪 | 927 Mbit/s with the processor 98 % idle. Still off by default: endurance test running, and only tried in and out by one socket |
 | Internet through a LAN socket, WiFi or USB | 🧪 | not tried with a real connection |
 | Lamps, reset and WPS buttons | 🧪 | set up from the stock firmware, not looked at yet |
 | USB | 🧪 | may have no power: no switch for it was found |
