@@ -31,7 +31,8 @@ the same chip. This table changes with every step.
 | Ad blocking, encrypted DNS | ✅ | for the router and a client; 49,827 names blocked with one list |
 | SQM (cake) | ✅ | 16 Mbit/s of data at a limit of 20, both ways |
 | Speed test, clock from the Internet, package lists | ✅ | |
-| Multi-WAN, UPnP, dynamic DNS, file sharing and the rest of DTTOS | 🧪 | in the image, as on the Nokia; not tried here |
+| File sharing (SMB) | ✅ | a folder in memory: 40 MB there and back unchanged, about 390 and 240 Mbit/s over WiFi. A USB disk is not tried |
+| Multi-WAN, UPnP, dynamic DNS and the rest of DTTOS | 🧪 | in the image, as on the Nokia; not tried here |
 | Hardware crypto engine | ✅ | all 32 algorithms pass the kernel's own tests; speed not measured |
 | Routing in software | ✅ | 490 to 630 Mbit/s through NAT, processor 60 % busy |
 | Hardware NAT | 🧪 | 927 Mbit/s with the processor 98 % idle; 30 minutes of full load without an error. Still off by default: only tried in and out by one socket |
