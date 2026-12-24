@@ -3,7 +3,7 @@ From: dttos <dttos@localhost>
 Date: Wed, 23 Dec 2026 22:13:12 +0530
 Subject: [PATCH] econet: en7528: add Richerlink RH802W
 
-EN7528, 256 MiB RAM, 128 MiB (likely) SPI-NAND, MT7603E + MT7663E, four
+EN7528, 256 MiB RAM, 256 MiB SPI-NAND, MT7603E + MT7663E, four
 LAN ports, USB, GPON. Sold by Hathway in India.
 
 OpenWrt goes into stock slot 2 and the empty partition behind it; the
@@ -16,7 +16,9 @@ goes back to the stock slot by itself when the last start did not work. The
 bad block tables, shared with the bootloader and the stock firmware, are
 only read when the kernel starts (econet,bmt-no-init-write).
 
-Written from a dump of the stock firmware. Not tested on a router.
+Written from a dump of the stock firmware. A first image started on a
+router from slot 2. It had the last two partitions at the offsets of a
+128 MiB chip and no WiFi calibration; not tested with the right ones.
 
 Co-Authored-By: Claude Code <noreply@anthropic.com>
 ---
@@ -151,7 +153,7 @@ index 0000000..6ccbe19
 +};
 diff --git a/target/linux/econet/dts/en7528_richerlink_rh802w.dts b/target/linux/econet/dts/en7528_richerlink_rh802w.dts
 new file mode 100644
-index 0000000..ac8e06f
+index 0000000..f5edf0d
 --- /dev/null
 +++ b/target/linux/econet/dts/en7528_richerlink_rh802w.dts
 @@ -0,0 +1,322 @@
@@ -446,17 +448,17 @@ index 0000000..ac8e06f
 +		/*
 +		 * The bootloader lays out the last two from the end of the
 +		 * usable flash (7/8 of the chip): these are the offsets on a
-+		 * 128 MiB chip.
++		 * 256 MiB chip.
 +		 */
-+		partition@65c0000 {
++		partition@d5c0000 {
 +			label = "vendor";
-+			reg = <0x65c0000 0x800000>;
++			reg = <0xd5c0000 0x800000>;
 +			read-only;
 +		};
 +
-+		partition@6dc0000 {
++		partition@ddc0000 {
 +			label = "reservearea";
-+			reg = <0x6dc0000 0x240000>;
++			reg = <0xddc0000 0x240000>;
 +			read-only;
 +
 +			nvmem-layout {

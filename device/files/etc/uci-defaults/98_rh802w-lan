@@ -1,0 +1,15 @@
+#!/bin/sh
+# First boot: the LAN address, the same as in failsafe mode
+# (CONFIG_TARGET_PREINIT_IP in device/diffconfig, its one home). Not
+# 192.168.1.1, which the stock firmware and most other routers use. After
+# 82_luci-cortex-setup: that one takes a router with another address for one
+# that is already set up, and the setup page would not open by itself.
+[ "$(uci -q get system.@system[0].g2425g_defaults)" = 1 ] && exit 0
+
+. /lib/preinit/00_preinit.conf
+[ -n "$pi_ip" ] || exit 0
+uci -q delete network.lan.netmask
+uci -q delete network.lan.ipaddr
+uci add_list network.lan.ipaddr="$pi_ip/24"
+uci commit network
+exit 0

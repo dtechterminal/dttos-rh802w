@@ -18,8 +18,8 @@ and the cap on the socket all the time.
 2. Connect the serial console (115200, 8N1) and keep the log of a full stock
    start. Look for:
    - the bootloader's banner with "free bootbase". Another bootloader: stop.
-   - **the name and size of the flash chip**. We assume 128 MB. If it is 256 MB,
-     `vendor` and `reservearea` in the device tree are wrong: fix them first.
+   - **the name and size of the flash chip**. It must be 256 MB. With another
+     size `vendor` and `reservearea` in the device tree are wrong: fix them first.
    - what it says about bad blocks and the block map (`bmt`, `bbt`). A block
      that is already mapped elsewhere makes the image from memory read the
      wrong one.
@@ -71,7 +71,8 @@ that can write at start. So nothing in it should write flash.
    then complain that the name is not valid. That is what we want.
    If TFTP does not work: `xmdm 80020000 <length in hex>` and send it by
    Xmodem. That takes a quarter of an hour or more.
-3. `jump 80020000`
+3. `jump 80020000`. The bootloader is at 192.168.1.1, our image at
+   192.168.10.1: set the PC to get its address by DHCP now.
 
 The emulator says this works. It does not know the hardware.
 
@@ -83,7 +84,7 @@ The emulator says this works. It does not know the hardware.
 3. `ip link` and `iw phy`: the LAN and WiFi addresses are the ones on the
    label (LAN and 2.4 GHz the first, 5 GHz the next one). This also proves
    the place of the MAC address.
-4. WiFi: both radios come up without an EEPROM error in `dmesg`, and
+4. WiFi, on from the start (`dist/wifi.txt`): both radios come up without an EEPROM error in `dmesg`, and
    `iw phy` shows sensible power limits. This proves the place of
    `reservearea`.
 5. Each LAN socket: which one is `lan1` to `lan4`.

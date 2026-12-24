@@ -8,3 +8,5 @@ openwrt/
 dist/
 parent/
 /tmp/
+# the WiFi password build.sh puts into the images
+device/files/etc/rh802w-wifi-key

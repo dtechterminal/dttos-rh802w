@@ -1,10 +1,12 @@
 # DTTOS for the Richerlink RH802W (Hathway fibre router)
 
-Status: the first images build and pass the parent's image checks. **Nothing
-here has run on a router, and nothing may be flashed yet.** The next step is a
-first test on a second unit: from memory with a serial console
-([notes/first-test.md](notes/first-test.md)), or without one
-([notes/going-back-to-stock.md](notes/going-back-to-stock.md)).
+Status: OpenWrt has started once on a router, from slot 2: the LAN works and
+both WiFi networks broadcast. That image had no WiFi calibration. The offsets
+are fixed since, and **the fixed image has not run on a router yet**. Going
+back to stock has not been tried on one either.
+[What was seen](notes/board-facts.md#first-start-on-the-router-2026-12-24),
+[installing](notes/going-back-to-stock.md),
+[testing from memory with a serial console](notes/first-test.md).
 
 What is confirmed and what is a guess: [notes/board-facts.md](notes/board-facts.md).
 
@@ -12,7 +14,7 @@ What is confirmed and what is a guess: [notes/board-facts.md](notes/board-facts.
 
 | | |
 |---|---|
-| 4 LAN ports, WiFi 2.4 and 5 GHz, buttons, lamps | drivers and settings are in, never tried |
+| 4 LAN ports, WiFi 2.4 and 5 GHz, buttons, lamps | LAN and WiFi start, the rest was never tried |
 | USB | in, but no power switch was found, so it may have no power |
 | Cortex web UI, VPN, ad blocking and the rest of DTTOS | in |
 | Internet | through a LAN port, WiFi or USB |
@@ -28,6 +30,12 @@ back to stock by itself.
 
     ./build.sh        # the images, in dist/
     ./ram-image.sh    # then the image for the first test, in dist/ram/
+
+The router is at http://192.168.10.1 (`device/diffconfig`; the bootloader and
+stock stay at 192.168.1.1). WiFi is on from the first start, so no cable is needed. `build.sh` makes a
+random password once and prints it; it is also in `dist/wifi.txt`. For your own:
+`WIFI_KEY=... ./build.sh`. The password is in the images, so do not publish
+them. The release workflow has none, and its images start with WiFi off.
 
 The shared source is the parent,
 [DTTOS-wrt-main](https://github.com/dtechterminal/DTTOS-wrt-main). This
@@ -53,7 +61,7 @@ parent's `main` once that branch is merged.
 |---|---|
 | Chip | EcoNet EN7528, 2 cores / 4 threads (MIPS 1004Kc, little endian) |
 | Memory | 256 MB |
-| Flash | SPI NAND, 2 KB pages, 128 KB blocks, probably 128 MB |
+| Flash | SPI NAND (Micron), 2 KB pages, 128 KB blocks, 256 MB |
 | WiFi | MT7603 (2.4 GHz), MT7663 (5 GHz), both PCIe |
 | Fibre | GPON. The laser chip looks like an EN7570 (not opened to confirm) |
 | Stock firmware | TrendChip/EcoNet SDK, Linux 3.18.21, Boa web server |

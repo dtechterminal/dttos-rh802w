@@ -1,0 +1,18 @@
+# WiFi on from the first start, for a router that cannot be reached by cable.
+# Only in an image that has a WiFi password in /etc/rh802w-wifi-key: build.sh
+# puts one there. Without it WiFi stays off until the setup page, because root
+# has no password yet and an open network would let anybody in.
+#
+# These are defaults for radios that have no configuration. The country is
+# needed for 5 GHz: without one OpenWrt leaves that network off.
+. /lib/functions/uci-defaults.sh
+
+key=$(cat /etc/rh802w-wifi-key 2>/dev/null)
+[ -n "$key" ] || exit 0
+
+board_config_update
+ucidef_set_country IN
+ucidef_set_wireless all DTTOS-RH802W psk2 "$key"
+board_config_flush
+
+exit 0

@@ -3,8 +3,8 @@
 # does not write flash (notes/first-test.md). Run it after ./build.sh, in the
 # same OpenWrt tree. The result goes to dist/ram/.
 #
-# It has the same kernel, drivers and board files as the real image, without
-# the DTTOS packages and settings: all of DTTOS does not fit. The kernel
+# It has the same kernel, drivers, board files, address and WiFi as the
+# real image, without the DTTOS packages and settings: all of DTTOS does not fit. The kernel
 # unpacks itself to 16 MB, and the image is loaded below that.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -21,6 +21,12 @@ rm -rf "$O/targets.full"
 cp -a "$O/bin/targets" "$O/targets.full"
 trap 'mv "$O/.config.full" "$O/.config"; rm -rf "$O/files" "$O/bin/targets"
 	mv "$O/files.full" "$O/files"; mv "$O/targets.full" "$O/bin/targets"' EXIT
+
+# the same address, and WiFi on from the start, here too
+mkdir -p "$O/files/etc/board.d" "$O/files/etc/uci-defaults"
+cp -p device/files/etc/uci-defaults/98_rh802w-lan "$O/files/etc/uci-defaults/"
+cp -p device/files/etc/board.d/03_rh802w_wifi "$O/files/etc/board.d/"
+cp -p device/files/etc/rh802w-wifi-key "$O/files/etc/"
 
 # Kernel modules stay as =m, so that the kernel is configured the same. The
 # other packages go back to OpenWrt's defaults for the board.

@@ -1,8 +1,8 @@
 # Going back to stock by itself, and installing without a serial cable
 
-**None of this has run on a router.** It was tested on a PC only: the start
-stub against the unit's own bootloader code in an emulator, the installer with
-the stock firmware's own shell and flash tool on a copy of the dump.
+**Going back to stock has not been tried on a router.** That was tested on a PC
+only, with the unit's own bootloader code in an emulator. The installer and a
+good first start did work on one router (2026-12-24).
 
 ## How it works
 
@@ -30,7 +30,8 @@ So every start is a single try:
 
 "Can be reached", on the first start after an install or upgrade: the LAN has
 its address, SSH and the web server run for a minute, and **a device on the
-LAN has answered**. Connect a PC by cable, or stock comes back after 10
+LAN has answered**. That can be a PC on a cable or a device on the router's
+WiFi, which is the same network. Without one, stock comes back after 10
 minutes. Later starts need only an address and SSH or the web server.
 
 By hand: `boot-guard status`, `boot-guard keep`, `boot-guard stock` (the next
@@ -50,6 +51,9 @@ Once stock is back it stays. OpenWrt has to be installed again.
   proven: the emulator has no flash chip.
 - **A watchdog that does not work.** Stock restarts this board with the same
   watchdog, so it should.
+- **WiFi that does not come up**, when there is no cable either. Nobody can
+  connect then, so stock comes back after 10 minutes. WiFi has never been tried
+  on this board.
 - **The laser.** Leave the fibre unplugged with the cap on.
 
 If one of these happens, only a serial cable helps. **So not on a router you
@@ -73,8 +77,11 @@ for the dump.
    `sh /tmp/owrt/install.sh`. It checks that it is the unit of the dump, writes
    slot 2, compares it, and only then sets the start flag. When it says STOP
    the router still starts stock, unless it says not to switch it off.
-4. Connect a PC to a LAN socket by cable. Switch the router off and on. Wait
-   five minutes, then open http://192.168.1.1.
+4. Switch the router off and on. Within 10 minutes join its WiFi (name and
+   password are in `dist/wifi.txt`), or connect a PC to a LAN socket by cable.
+   Stay connected and open http://192.168.10.1. A phone may leave a WiFi without
+   Internet by itself: switch its mobile data off and choose to stay.
+   The setup page asks for a root password and your own WiFi name and password.
 5. `boot-guard status` on the router (SSH) should say that OpenWrt stays.
 
 The first test from memory ([first-test.md](first-test.md)) is still the safer

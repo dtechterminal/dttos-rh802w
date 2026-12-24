@@ -1,7 +1,8 @@
 # RH802W board facts
 
-From the dump of one running unit (2026-12-23). **Nothing of ours has run on
-this router.** The words mean:
+From the dump of one running unit (2026-12-23), and from the first start of
+OpenWrt on that unit (2026-12-24, see [below](#first-start-on-the-router-2026-12-24)).
+The words mean:
 
 - **Confirmed**: read from that unit, or from the code of its own bootloader
   and stock firmware. Some of it was checked by running the bootloader's code
@@ -23,18 +24,20 @@ SPI NAND, 2 KB pages, 128 KB blocks.
 | tclinux_slave (slot 2) | 0x1880000 | 0x1800000 | kernel in the first 4 MB, one block with the start mark, then UBI |
 | yaffs | 0x3080000 | 0x2000000 | the rest of UBI (was empty) |
 | config | 0x5080000 | 0x200000 | read-only |
-| nothing | 0x5280000 | 0x1340000 | not used |
-| vendor | 0x65c0000 | 0x800000 | read-only |
-| reservearea | 0x6dc0000 | 0x240000 | read-only |
+| nothing | 0x5280000 | 0x8340000 | not used |
+| vendor | 0xd5c0000 | 0x800000 | read-only |
+| reservearea | 0xddc0000 | 0x240000 | read-only |
 
 - **Confirmed**: every size, and every offset up to `config`. The bootloader
   computes them, and slot 2 and `yaffs` do follow each other: 56 MB. Older
   notes had `vendor` at 0x5280000. That was wrong.
-- **Guess**: that the chip is 128 MB. The bootloader lays out `vendor` and
-  `reservearea` from the end of the usable flash (7/8 of the chip), so on a
-  256 MB chip they would be at 0xd5c0000 and 0xddc0000. The dump does not name
-  the chip. If the guess is wrong, the WiFi calibration is read from the wrong
-  place. No wrong place would be written.
+- **Confirmed**: the chip is a Micron with 256 MB (our kernel names it). The
+  bootloader lays out `vendor` and `reservearea` from the end of the usable
+  flash (7/8 of the chip): its own code, in the emulator, gives the offsets
+  above for 256 MB. We had guessed 128 MB, 0x65c0000 and 0x6dc0000. Nothing
+  was written there, but the first image found no WiFi calibration. Not yet
+  tried: an image with the right offsets. A unit with a 128 MB chip would need
+  the old ones.
 
 ### Bad-block management can write flash
 
@@ -177,6 +180,22 @@ chip's own LAN lamp pins overlap the lamps above, so ours leaves them alone.
 
 256 MB. Stock uses only the first 240 MB, and so does ours.
 
+## First start on the router (2026-12-24)
+
+Installed from the running stock firmware with `install/install.sh`, over SSH.
+What was seen:
+
+- It starts from slot 2, about two minutes from the restart to an address by
+  DHCP. The stub changed the mark, the kernel found the bad-block tables
+  (`en75_bmt`: no bad blocks), and `boot-guard` wrote `GOOD` after 130 seconds.
+- One LAN socket works (`lan2`). SSH and the web server answer.
+- Both radios start and broadcast. **They had no calibration** (wrong offsets,
+  see Flash): 5 GHz was limited to 3 dBm. No device has joined yet.
+- No fibre module is loaded, and nothing uses GPIO 16.
+
+Not tried: going back to stock, `sysupgrade`, the other LAN sockets, the lamps
+and buttons, USB. The light from the fibre socket was not measured.
+
 ## What was checked on the images (2026-12-24)
 
 On a PC, not on a router:
@@ -191,6 +210,9 @@ On a PC, not on a router:
   start without a good mark sets the choice to `0`, and the next one is stock.
   With a damaged kernel the bootloader goes back to stock itself. The image for
   memory also unpacks and is entered.
+- The first start's settings, with the image's own programs and two made-up
+  radios: both networks on, with WPA2 and the password, on the LAN, country IN,
+  and the setup page still opens (`tests/first-boot-wifi.sh`).
 - The installer, with the stock shell and flash tool on a copy of the dump: it
   changes slot 2 and the one start character, nothing else. It refuses changed
   dumps, another unit and a flash that does not take the writes.

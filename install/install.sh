@@ -34,7 +34,7 @@ done
 
 $MTD writeflash flag1 1 $FLAG reservearea > flag.log 2>&1
 if cmp reserve.new $RA; then
-	echo "Done. Connect a PC to a LAN socket by cable, then switch the router off and on."
+	echo "Done. Switch the router off and on, then join its WiFi (dist/wifi.txt on the PC) or connect a PC by cable."
 	exit 0
 fi
 $MTD writeflash flag0 1 $FLAG reservearea >> flag.log 2>&1
