@@ -1,0 +1,102 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: dttos <dttos@localhost>
+Date: Thu, 24 Dec 2026 18:47:28 +0530
+Subject: [PATCH] econet: en7528: RH802W: two LAN sockets, the laser chip
+
+The router has two LAN sockets, on switch ports 4 and 3. Both had a link.
+
+Describe the laser chip for a receive-only driver. No such driver is in the
+image. Not tested on a router.
+
+Co-Authored-By: Claude Code <noreply@anthropic.com>
+---
+ .../econet/base-files/etc/board.d/02_network  |  2 +-
+ .../econet/dts/en7528_richerlink_rh802w.dts   | 51 ++++++++++++++-----
+ 2 files changed, 40 insertions(+), 13 deletions(-)
+
+diff --git a/target/linux/econet/base-files/etc/board.d/02_network b/target/linux/econet/base-files/etc/board.d/02_network
+index 0cedcd7..0dbbc91 100644
+--- a/target/linux/econet/base-files/etc/board.d/02_network
++++ b/target/linux/econet/base-files/etc/board.d/02_network
+@@ -14,7 +14,7 @@ econet_setup_interfaces()
+ 	jiofiber,jcow414|\
+ 	nokia,g-2425g|\
+ 	richerlink,rh802w)
+-		ucidef_set_interface_lan "lan1 lan2 lan3 lan4"
++		ucidef_set_interface_lan "lan1 lan2"
+ 		;;
+ 	*)
+ 		# The remaining boards have no DSA switch driver yet.
+diff --git a/target/linux/econet/dts/en7528_richerlink_rh802w.dts b/target/linux/econet/dts/en7528_richerlink_rh802w.dts
+index 7fe4ece..0de645a 100644
+--- a/target/linux/econet/dts/en7528_richerlink_rh802w.dts
++++ b/target/linux/econet/dts/en7528_richerlink_rh802w.dts
+@@ -222,17 +222,7 @@
+ 	status = "okay";
+ };
+ 
+-/* The stock port map numbers the sockets in reverse switch port order. */
+-&gsw_port1 {
+-	label = "lan4";
+-	status = "okay";
+-};
+-
+-&gsw_port2 {
+-	label = "lan3";
+-	status = "okay";
+-};
+-
++/* Two sockets. The switch's ports 1 and 2 are not brought out. */
+ &gsw_port3 {
+ 	label = "lan2";
+ 	status = "okay";
+@@ -331,7 +321,7 @@
+ 			reg = <0xddc0000 0x240000>;
+ 			read-only;
+ 
+-			nvmem-layout {
++			reservearea_cells: nvmem-layout {
+ 				compatible = "fixed-layout";
+ 				#address-cells = <1>;
+ 				#size-cells = <1>;
+@@ -349,3 +339,40 @@
+ 		};
+ 	};
+ };
++
++/*
++ * The laser chip, for a driver that only receives (g2425g-optics-en7571 in
++ * the parent; not in the image). GPIO 16, the transmit-disable pin, is not
++ * named here on purpose and stays reserved above.
++ */
++/ {
++	sif_clock: sif-clock {
++		compatible = "fixed-clock";
++		#clock-cells = <0>;
++		clock-frequency = <20000000>;
++	};
++
++	sif0: i2c@1fbf8000 {
++		compatible = "airoha,en7523-i2c";
++		reg = <0x1fbf8000 0x100>;
++		clocks = <&sif_clock>;
++		clock-frequency = <100000>;
++		#address-cells = <1>;
++		#size-cells = <0>;
++
++		bosa: optical-frontend@70 {
++			compatible = "airoha,en7571";
++			reg = <0x70>;
++			#optical-frontend-cells = <0>;
++			nvmem-cells = <&laser_cal>;
++			nvmem-cell-names = "calibration";
++		};
++	};
++};
++
++/* the unit's optical calibration, only read */
++&reservearea_cells {
++	laser_cal: calibration@140477 {
++		reg = <0x140477 0xe1>;
++	};
++};
