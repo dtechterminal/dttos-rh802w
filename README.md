@@ -36,7 +36,10 @@ the same chip. This table changes with every step.
 | UPnP, port forwarding | ✅ | tried on 2026-12-25 between a PC outside and a Mac on LAN 2: ports open and close through UPnP and NAT-PMP; asking for another device or a low port is refused; a manual forward works from both sides. The outside was a test network, not the Internet |
 | Dynamic DNS | ✅ | an outdated and a changed address were both reported to a test provider within seconds. No real provider tried |
 | Multi-WAN | ✅ | on two test lines: when the Internet behind the first failed, a Mac was back over the second after 20 seconds, and returned without a gap; load balancing used both |
-| The rest of DTTOS | 🧪 | in the image, as on the Nokia; not tried here |
+| Firewall policies, DNS records | ✅ | made in the web UI on 2026-12-25: a policy rejected a PC's traffic at once, a name got its address |
+| Block a client | 🧪 | tried on 2026-12-25: new connections are refused, but what is already open goes on, and a ping gets through. Fixed and tried on the router; the fix is not in the images yet ([luci-cortex #44](https://github.com/dtechterminal/luci-cortex/pull/44)) |
+| Latency monitor, usage per client, client names, channel choice, settings backup, problem report | ✅ | all tried on 2026-12-25. The channel scan moved 2.4 GHz to a quieter channel; neither the WiFi password nor a MAC address was found in the report |
+| AmneziaWG, Tailscale | 🧪 | add-ons, not in the image; not tried here |
 | Hardware crypto engine | ✅ | all 32 algorithms pass the kernel's own tests; speed not measured |
 | Routing in software | ✅ | 490 to 630 Mbit/s through NAT, processor 60 % busy |
 | Hardware NAT | 🧪 | 927 Mbit/s with the processor 98 % idle; 30 minutes of full load without an error. Still off by default: only tried in and out by one socket |
