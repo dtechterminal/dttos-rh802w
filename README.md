@@ -55,7 +55,7 @@ the same chip. This table changes with every step.
 | Hardware NAT over the fibre | 🧪 | not tried yet: it needs a client on a LAN cable |
 | Provider's remote management (TR-069) | 🧪 | off by default. On 2026-12-25 the router reported to a test server, answered its questions, and recorded its changes without applying them. The same day Hathway was tried as a ready choice: its server address, and the login read from the router's own original firmware, so nothing has to be typed in. The choice is in images built from that day on. Not tried: Hathway's own server |
 | TEL port, on the models that have one | ❌ | not started. The router used here has none |
-| Releases with updates in the web UI | ❌ | none published yet |
+| Releases with updates in the web UI | 🧪 | the first one, [v2026.12.1](https://github.com/dtechterminal/dttos-rh821gwv-dg/releases/latest), signed, is out since 2026-12-25. An update through the web UI needs a second one |
 
 ![Dashboard during the hardware NAT test](screenshots/dashboard.png)
 
@@ -68,6 +68,9 @@ Testers: [thread on broadband.forum](https://broadband.forum/threads/237034/).
 Details and evidence: [notes/board-facts.md](notes/board-facts.md).
 
 ## Install
+
+Download: the [latest release](https://github.com/dtechterminal/dttos-rh821gwv-dg/releases/latest). Its
+images start with WiFi off, so you need a computer on a LAN cable.
 
 Read [notes/going-back-to-stock.md](notes/going-back-to-stock.md) first: how it
 works, what it cannot save, and the steps. You need a shell on the stock
