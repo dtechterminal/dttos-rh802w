@@ -60,8 +60,8 @@ installer compares it. It erases what the old OpenWrt left behind slot 2.
   installer refuses such a unit. That it works on the real flash chip is not
   proven: the emulator has no flash chip.
 - **WiFi that does not come up**, when there is no cable either. Nobody can
-  connect then, so stock comes back after 10 minutes. WiFi has never been tried
-  on this board.
+  connect then, so stock comes back after 10 minutes. The published images
+  start with WiFi off: they need a cable.
 - **The laser.** The device tree holds it off until the fibre driver starts. For
   a first test of a new kernel still leave the fibre unplugged with the cap on.
 
@@ -86,8 +86,10 @@ for the dump.
    `sh /tmp/owrt/install.sh`. It checks that it is the unit of the dump, writes
    slot 2, compares it, and only then sets the start flag. When it says STOP
    the router still starts stock, unless it says not to switch it off.
-4. Switch the router off and on. Within 10 minutes join its WiFi (name and
-   password are in `dist/wifi.txt`), or connect a PC to a LAN socket by cable.
+4. Switch the router off and on. Within 10 minutes connect a PC to a LAN
+   socket by cable. With an image you built yourself you can join its WiFi
+   instead (name and password are in `dist/wifi.txt`); the published ones have
+   WiFi off.
    Stay connected and open http://192.168.10.1. A phone may leave a WiFi without
    Internet by itself: switch its mobile data off and choose to stay.
    The setup page asks for a root password and your own WiFi name and password.

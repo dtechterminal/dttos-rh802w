@@ -3,8 +3,8 @@ name: release
 # Build this router's firmware and publish it as a pre-release. All the steps
 # are in the parent's build-child.yml.
 #
-# By hand only for now: nothing here has run on a router. Once it has, add
-# the other children's triggers (see dttos-h660gm-a): push to device/**,
+# By hand only for now: each release should first run on a router. The other
+# children's triggers (see dttos-h660gm-a) are: push to device/**,
 # repository_dispatch parent-changed and the daily check.
 
 on:

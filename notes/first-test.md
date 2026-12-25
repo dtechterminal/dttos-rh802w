@@ -1,7 +1,8 @@
 # The first test, on a second unit
 
-**Nothing here has been done yet.** Not on the dumped router: it is the
-owner's main internet connection. Stop at the first step that does not go as
+**Not done this way.** The first router was installed without a serial cable on
+2026-12-24 ([going-back-to-stock.md](going-back-to-stock.md)). This is the safer
+way for a unit with a serial cable. Stop at the first step that does not go as
 written.
 
 Without a serial cable this test is not possible. The other way, with more

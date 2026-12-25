@@ -37,7 +37,7 @@ the same chip. This table changes with every step.
 | Dynamic DNS | ✅ | an outdated and a changed address were both reported to a test provider within seconds. No real provider tried |
 | Multi-WAN | ✅ | on two test lines: when the Internet behind the first failed, a Mac was back over the second after 20 seconds, and returned without a gap; load balancing used both |
 | Firewall policies, DNS records | ✅ | made in the web UI on 2026-12-25: a policy rejected a PC's traffic at once, a name got its address |
-| Block a client | 🧪 | tried on 2026-12-25: new connections are refused, but what is already open goes on, and a ping gets through. Fixed and tried on the router; the fix is not in the images yet ([luci-cortex #44](https://github.com/dtechterminal/luci-cortex/pull/44)) |
+| Block a client | ✅ | since 2026-12-25: refuses everything a device sends and ends what it has open. Images built before let open connections and pings go on. Not tried with hardware NAT on, or over IPv6 |
 | Latency monitor, usage per client, client names, channel choice, settings backup, problem report | ✅ | all tried on 2026-12-25. The channel scan moved 2.4 GHz to a quieter channel; neither the WiFi password nor a MAC address was found in the report |
 | AmneziaWG, Tailscale | 🧪 | add-ons, not in the image; not tried here |
 | Hardware crypto engine | ✅ | all 32 algorithms pass the kernel's own tests; speed not measured |
@@ -99,9 +99,6 @@ repository holds only what is different on this router:
 | `tests/` | tests that run on a PC |
 | `device/files.drop`, `device/files/` | shared files that do not fit, and its own |
 | `parent.lock` | the parent commit it is built from |
-
-`parent.lock` names a commit on a branch of the parent. Change it to the commit
-on the parent's `main` once that branch is merged.
 
 ## Hardware (read from a running unit)
 
