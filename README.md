@@ -24,8 +24,9 @@ the same chip. This table changes with every step.
 | Upgrade (`sysupgrade`) | ✅ | with and without keeping the settings |
 | Crash logs that outlive a restart | ✅ | |
 | LAN, 2 × 1 Gbit/s | ✅ | both sockets carry traffic: LAN 2 the home network, LAN 1 the bridge to the fibre |
-| WiFi 2.4 and 5 GHz | ✅ | a laptop joined both (WPA2). 2.4 GHz about 50 Mbit/s, 5 GHz close to the router: 616 Mbit/s to it, at least 340 from it. From further away 110 to 210 |
-| Web UI | 🧪 | its pages open without an error (23 looked at); few settings changed through it yet |
+| WiFi 2.4 and 5 GHz | ✅ | a laptop joined both. 2.4 GHz about 50 Mbit/s, 5 GHz close to the router: 616 Mbit/s to it. Between a WiFi laptop and a computer on LAN 2: 300 down, 390 up. WPA3 works on both bands. From further away 110 to 210 |
+| Web UI | ✅ | its pages open without an error (23 looked at). Bridge mode, both firmware buttons, a network and a WiFi were set up and removed through it |
+| Guest network made in the web UI | 🚧 | found broken on 2026-12-25: devices on it got no address. The [fix](https://github.com/dtechterminal/luci-cortex/pull/42) works on this router, on both bands and shut off from the LAN, but is not in the image yet |
 | Firmware page: slots, keep OpenWrt, return to stock | ✅ | both buttons pressed on 2026-12-25: "Return to stock" restarted into the stock firmware, "Keep OpenWrt" made a fresh install stay, also after a restart |
 | WireGuard | ✅ | 91 Mbit/s down, 112 up for a client on the LAN |
 | Ad blocking, encrypted DNS | ✅ | for the router and a client; 49,827 names blocked with one list |
@@ -40,7 +41,8 @@ the same chip. This table changes with every step.
 | Routing in software | ✅ | 490 to 630 Mbit/s through NAT, processor 60 % busy |
 | Hardware NAT | 🧪 | 927 Mbit/s with the processor 98 % idle; 30 minutes of full load without an error. Still off by default: only tried in and out by one socket |
 | Internet through a LAN socket | ✅ | DHCP and DHCPv6: online, also a WiFi client behind the NAT (59 Mbit/s down, 91 up, over WiFi). PPPoE against a test server without a password: connects, full-size packets pass; its speed is not measured |
-| Internet through WiFi or USB | 🧪 | through a VPN only |
+| Internet through another WiFi network | ✅ | tried on 2026-12-25 on 2.4 GHz against a test network: about 70 Mbit/s each way through NAT, with the router's own WiFi still up |
+| Internet through USB (phone, dongle) | 🧪 | not tried: no device at hand |
 | Lamps | ✅ | matched one by one with a camera on 2026-12-25: power, LOS (red, blinks without fibre), LAN 1 and 2, 2.4 and 5 GHz. PON, NET and USB light on the right pin, but were not yet seen lit by a fibre or a USB device ([pins](notes/board-facts.md#lamps-and-buttons)) |
 | Reset and WPS buttons | ✅ | both pressed on 2026-12-25: a press, a long press and letting go all arrive |
 | USB | 🧪 | not tried with a device yet. It may have no power: no switch for it was found |
