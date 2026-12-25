@@ -9,6 +9,9 @@ Read `README.md` and `notes/board-facts.md` first: hardware, flash layout, rules
   start with an open WiFi: root has no password yet. After a change there run
   `tests/first-boot-wifi.sh`. After a change to the fibre settings of the first
   start: `tests/first-boot-fibre.sh`.
+- Hathway's TR-069 login stays in the router: `device/files/usr/libexec/g2425g-cwmp/stock/hathway`
+  reads it from romfile. Never commit or quote it. After a change there run
+  `tests/stock-tr069.sh`.
 - `backups/` holds secrets. Never commit it or quote passwords, serial
   numbers, MAC addresses or WAN addresses from it.
 - This repository is public. The status table in `README.md` says what works on

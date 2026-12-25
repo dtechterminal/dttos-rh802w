@@ -50,7 +50,7 @@ the same chip. This table changes with every step.
 | Bridge mode over the fibre | ✅ | **a UniFi router on LAN 1 is online over Hathway (PPPoE) since 2026-12-25**: 447 Mbit/s down, 373 up, 2.6 ms to 1.1.1.1, full-size packets pass. The buttons in the web UI (Settings, Internet) switch it on and off. Details: [notes/fibre.md](notes/fibre.md) |
 | PPPoE over the fibre by the router itself | ✅ | **online over Hathway on 2026-12-25**, 5 seconds after dialling, and by itself about 50 seconds after a restart. 2.9 ms to 1.1.1.1, full-size packets pass. A WiFi client behind the NAT: 279 Mbit/s down, 155 up. Nine common ports tried from the Internet: all closed. Hathway gave no IPv6. Not tried: a client on a LAN cable |
 | Hardware NAT over the fibre | 🧪 | not tried yet: it needs a client on a LAN cable |
-| Provider's remote management (TR-069) | 🧪 | off by default. On 2026-12-25 the router reported to a test server, answered its questions, and recorded its changes without applying them. Not tried: Hathway's own server |
+| Provider's remote management (TR-069) | 🧪 | off by default. On 2026-12-25 the router reported to a test server, answered its questions, and recorded its changes without applying them. The same day Hathway was tried as a ready choice: its server address, and the login read from the router's own original firmware, so nothing has to be typed in. The choice is not in the images yet: it waits for the shared code. Not tried: Hathway's own server |
 | TEL port, on the models that have one | ❌ | not started. The router used here has none |
 | Releases with updates in the web UI | ❌ | none published yet |
 

@@ -1,0 +1,18 @@
+#!/bin/sh
+# Hathway's TR-069 login from this unit's own stock settings ("romfile", read
+# only), for the web UI's Hathway preset (cortex.voice set_acs_preset). It
+# prints a password: only root can read the flash, and nothing here keeps a copy.
+#
+# The identity is what the stock firmware reports: maker, model and versions
+# from its files, the product class from the factory record. The OUI and the
+# serial number come from the MAC address, as our client does by itself.
+mtd=${RH821GWV_TEST_MTD:-/dev/$(sed -n 's/^\(mtd[0-9]*\):.*"romfile"$/\1/p' /proc/mtd)}
+# the rest of the partition after the gzip data makes zcat complain
+cfg=$(zcat <"$mtd" 2>/dev/null | tr -d '\000' | grep -E 'acs(Url|UserName|Password)=')
+get() { printf '%s\n' "$cfg" | sed -n "s/.*[[:space:]]$1=\"\([^\"\\\\]*\)\".*/\1/p" | head -n 1; }
+
+case "$(get acsUrl)" in http://cwmp.hathway.com:*) ;; *) exit 1 ;; esac
+user=$(get acsUserName) password=$(get acsPassword)
+[ -n "$user" ] && [ -n "$password" ] || exit 1
+printf '{ "username": "%s", "password": "%s", "identity": { "manufacturer": "RLTech", "product_class": "RH821GWV-DG", "model_name": "RL802GW-DB", "software_version": "V2.1.1P1T7", "hardware_version": "V2.1" } }\n' \
+	"$user" "$password"
