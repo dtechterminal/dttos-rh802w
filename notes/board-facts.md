@@ -9,8 +9,11 @@ The words mean:
   in an emulator on a copy of the flash. That is still not a test on a router.
 - **Guess**: fits other boards or the numbers, nothing here proves it.
 
-The maker is Richerlink. The stock image is tagged `RH802W_DB_Hathway` and
-the fibre equipment ID is `RL802W`.
+The maker is Richerlink. The model is `RH821GWV-DG`: so says the factory record
+in `reservearea` (0x14002c), and the stock firmware sends it as the fibre
+equipment ID. The owner reads the box as `RG821GWV-DG`. The stock image is
+tagged `RH802W_DB_Hathway`, which this project took its name from; `RL802W`
+and `RL802GW-DB` stand in its settings files, but the router does not send them.
 
 ## Flash
 

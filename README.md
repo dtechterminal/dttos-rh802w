@@ -1,5 +1,7 @@
 # OpenWrt for the Richerlink RH802W
 
+**On the box: RG821GWV-DG / RH821GWV-DG.** RH802W is the name inside its stock firmware.
+
 DTTOS (OpenWrt, Linux 6.18, with the Cortex web UI) for the Richerlink RH802W,
 the fibre router Hathway hands out in India. It goes into the router's second
 firmware slot. The stock firmware stays in the first, and the router goes back
@@ -112,7 +114,10 @@ on the parent's `main` once that branch is merged.
 | Fibre | GPON, laser chip EN7571 revision 7 |
 | Stock firmware | TrendChip/EcoNet SDK, Linux 3.18.21, Boa web server |
 
-The firmware image is tagged `RH802W_DB_Hathway`. The fibre equipment ID is `RL802W`.
+**The model is `RH821GWV-DG`**: that is what the factory wrote into the router's flash, and what it
+tells the exchange as its equipment ID. Its owner reads the label on the box as `RG821GWV-DG`. `RH802W`, the name
+used in this project, is only the tag inside Hathway's firmware image (`RH802W_DB_Hathway`), which was
+all we had to go by at the start.
 
 The maker is Richerlink. The Nokia G-2425G port (`g2425g-openwrt`) uses the same chip and WiFi. Its
 laser is a UX3320, so its laser code does not fit here: the EN7571 has its own driver in the parent.
