@@ -1,4 +1,4 @@
-# RH802W board facts
+# RH821GWV-DG board facts
 
 From the dump of one running unit (2026-12-23), and from the first start of
 OpenWrt on that unit (2026-12-24, see [below](#first-start-on-the-router-2026-12-24)).
@@ -11,8 +11,8 @@ The words mean:
 
 The maker is Richerlink. The model is `RH821GWV-DG`: so says the factory record
 in `reservearea` (0x14002c), and the stock firmware sends it as the fibre
-equipment ID. The owner reads the box as `RG821GWV-DG`. The stock image is
-tagged `RH802W_DB_Hathway`, which this project took its name from; `RL802W`
+equipment ID. It is on the label too. The stock image is tagged
+`RH802W_DB_Hathway`, which this project was named after at first; `RL802W`
 and `RL802GW-DB` stand in its settings files, but the router does not send them.
 
 ## Flash

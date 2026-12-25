@@ -1,4 +1,4 @@
-# Working on dttos-rh802w
+# Working on dttos-rh821gwv-dg
 
 Read `README.md` and `notes/board-facts.md` first: hardware, flash layout, rules.
 

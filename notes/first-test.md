@@ -7,7 +7,7 @@ written.
 Without a serial cable this test is not possible. The other way, with more
 risk: [going-back-to-stock.md](going-back-to-stock.md).
 
-You need: a second RH802W, a USB serial adapter with **3.3 V** levels, a PC on
+You need: a second RH821GWV-DG, a USB serial adapter with **3.3 V** levels, a PC on
 a LAN port, and for step 3 an optical power meter. Leave the fibre unplugged
 and the cap on the socket all the time.
 

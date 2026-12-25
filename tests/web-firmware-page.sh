@@ -146,7 +146,7 @@ const release = (names) => sprintf('%J', { tag_name: 'v2099.1.1', assets: map(na
 
 eq(up.board(), 'richerlink,rh802w', 'updater: the board');
 eq(up.asset(), OWN, 'updater: the image it looks for');
-eq(up.load_settings().repo, 'dtechterminal/dttos-rh802w', 'updater: the repository');
+eq(up.load_settings().repo, 'dtechterminal/dttos-rh821gwv-dg', 'updater: the repository');
 eq(up.parse_release(release([ NOKIA, up.SUMS, up.INSTALLER ]), false, up.asset()).error,
 	`release v2099.1.1 has no ${OWN}`, 'updater: a Nokia release is refused');
 eq(up.parse_release(release([ NOKIA, OWN, up.SUMS ]), false, up.asset()).asset?.name, OWN, 'updater: takes its own out of both');

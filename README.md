@@ -1,8 +1,6 @@
-# OpenWrt for the Richerlink RH802W
+# OpenWrt for the Richerlink RH821GWV-DG
 
-**On the box: RG821GWV-DG / RH821GWV-DG.** RH802W is the name inside its stock firmware.
-
-DTTOS (OpenWrt, Linux 6.18, with the Cortex web UI) for the Richerlink RH802W,
+DTTOS (OpenWrt, Linux 6.18, with the Cortex web UI) for the Richerlink RH821GWV-DG,
 the fibre router Hathway hands out in India. It goes into the router's second
 firmware slot. The stock firmware stays in the first, and the router goes back
 to it by itself when OpenWrt fails to start.
@@ -28,7 +26,7 @@ the same chip. This table changes with every step.
 | LAN, 2 × 1 Gbit/s | ✅ | both sockets carry traffic: LAN 2 the home network, LAN 1 the bridge to the fibre |
 | WiFi 2.4 and 5 GHz | ✅ | a laptop joined both. 2.4 GHz about 50 Mbit/s, 5 GHz close to the router: 616 Mbit/s to it. Between a WiFi laptop and a computer on LAN 2: 300 down, 390 up. WPA3 works on both bands. From further away 110 to 210 |
 | Web UI | ✅ | its pages open without an error (23 looked at). Bridge mode, both firmware buttons, a network and a WiFi were set up and removed through it |
-| Guest network made in the web UI | 🚧 | found broken on 2026-12-25: devices on it got no address. The [fix](https://github.com/dtechterminal/luci-cortex/pull/42) works on this router, on both bands and shut off from the LAN, but is not in the image yet |
+| Guest network made in the web UI | 🚧 | found broken on 2026-12-25: devices on it got no address. The [fix](https://github.com/dtechterminal/luci-cortex/pull/42) is merged and works on this router in a test image: both bands, shut off from the LAN. A guest network made before gets its addresses back with the upgrade, and its second band when its WiFi is saved once. It waits for [the parent](https://github.com/dtechterminal/DTTOS-wrt-main/pull/17) |
 | Firmware page: slots, keep OpenWrt, return to stock | ✅ | both buttons pressed on 2026-12-25: "Return to stock" restarted into the stock firmware, "Keep OpenWrt" made a fresh install stay, also after a restart |
 | WireGuard | ✅ | 91 Mbit/s down, 112 up for a client on the LAN |
 | Ad blocking, encrypted DNS | ✅ | for the router and a client; 49,827 names blocked with one list |
@@ -114,10 +112,9 @@ on the parent's `main` once that branch is merged.
 | Fibre | GPON, laser chip EN7571 revision 7 |
 | Stock firmware | TrendChip/EcoNet SDK, Linux 3.18.21, Boa web server |
 
-**The model is `RH821GWV-DG`**: that is what the factory wrote into the router's flash, and what it
-tells the exchange as its equipment ID. Its owner reads the label on the box as `RG821GWV-DG`. `RH802W`, the name
-used in this project, is only the tag inside Hathway's firmware image (`RH802W_DB_Hathway`), which was
-all we had to go by at the start.
+The model is `RH821GWV-DG`: on the label, in the factory's record in the flash, and as the equipment
+ID the router tells the exchange. Until 2026-12-25 this project called it RH802W, after the tag inside
+Hathway's firmware image (`RH802W_DB_Hathway`). File names and code may still say so.
 
 The maker is Richerlink. The Nokia G-2425G port (`g2425g-openwrt`) uses the same chip and WiFi. Its
 laser is a UX3320, so its laser code does not fit here: the EN7571 has its own driver in the parent.

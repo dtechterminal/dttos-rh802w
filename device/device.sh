@@ -1,10 +1,10 @@
-# Richerlink RH802W (EcoNet EN7528, like the G-2425G): what the parent's
+# Richerlink RH821GWV-DG (EcoNet EN7528, like the G-2425G): what the parent's
 # ci/build.sh needs to know to build our image for it. Sourced by bash.
 # Hardware, flash and what is confirmed: notes/board-facts.md.
 
 DEVICE=richerlink_rh802w
 # the name in the release title (build-child.yml reads this line)
-PRODUCT="Richerlink RH802W"
+PRODUCT="Richerlink RH821GWV-DG"
 
 # The board is not in OpenWrt: its profile, device tree and base-files
 # entries are in openwrt-patches/, on top of the parent's.
