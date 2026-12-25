@@ -1,24 +1,39 @@
 name: release
 
 # Build this router's firmware and publish it as a pre-release. All the steps
-# are in the parent's build-child.yml.
-#
-# By hand only for now: each release should first run on a router. The other
+# are in the parent's build-child.yml. By hand only for now. The other
 # children's triggers (see dttos-h660gm-a) are: push to device/**,
 # repository_dispatch parent-changed and the daily check.
+# Routers are not offered a pre-release. After it is signed
+# (tools/release/sign.sh in the parent):
+#   gh workflow run release.yml -f promote=TAG
 
 on:
   workflow_dispatch:
+    inputs:
+      promote:
+        description: 'Signed release tag to offer to routers (skips the build)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
 
 concurrency:
-  group: release
+  group: release${{ inputs.promote && format('-promote-{0}', inputs.promote) || '' }}
   cancel-in-progress: false
 
 jobs:
+  promote:
+    if: inputs.promote != ''
+    uses: dtechterminal/DTTOS-wrt-main/.github/workflows/promote-child.yml@main
+    permissions:
+      contents: write
+    with:
+      tag: ${{ inputs.promote }}
+
   release:
+    if: inputs.promote == ''
     uses: dtechterminal/DTTOS-wrt-main/.github/workflows/build-child.yml@main
     permissions:
       contents: write
