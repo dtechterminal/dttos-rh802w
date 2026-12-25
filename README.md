@@ -60,7 +60,7 @@ More: [WiFi](screenshots/wifi.png), [topology](screenshots/topology.png),
 [encrypted DNS](screenshots/dns-over-https.png),
 [ports](screenshots/ports.png), [bridge mode](screenshots/bridge-mode.png), [management](screenshots/management.png).
 
-Testers: [thread on broadband.forum](https://broadband.forum/threads/237032/).
+Testers: [thread on broadband.forum](https://broadband.forum/threads/237034/).
 
 Details and evidence: [notes/board-facts.md](notes/board-facts.md).
 
