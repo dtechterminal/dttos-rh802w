@@ -27,9 +27,9 @@ fi
 export REPO=${REPO:-dtechterminal/dttos-rh821gwv-dg}
 export DEVICE_DIR=$TOP/device OPENWRT_DIR=${OPENWRT_DIR:-$TOP/openwrt} DIST=${DIST:-$TOP/dist}
 
-# WiFi on from the first start (device/files/etc/board.d/03_rh802w_wifi). Not in
+# WiFi on from the first start (device/files/etc/board.d/03_rh821gwv_wifi). Not in
 # git, so the release workflow's images have no password and WiFi off.
-keyfile=device/files/etc/rh802w-wifi-key
+keyfile=device/files/etc/rh821gwv-wifi-key
 key=${WIFI_KEY:-$(cat "$keyfile" 2>/dev/null || true)}
 [ -n "$key" ] || key=$(head -c 4000 /dev/urandom | LC_ALL=C tr -dc 'a-hjkmnp-z2-9' | cut -c1-12)
 [[ $key =~ ^[A-Za-z0-9]{8,63}$ ]] || { echo "WIFI_KEY must be 8 to 63 letters and digits" >&2; exit 1; }
@@ -37,7 +37,7 @@ key=${WIFI_KEY:-$(cat "$keyfile" 2>/dev/null || true)}
 
 "$PARENT_DIR/ci/build.sh" "$@"
 if [ -d "$DIST" ]; then
-	ssid=$(sed -n 's/^ucidef_set_wireless all \([^ ]*\) .*/\1/p' device/files/etc/board.d/03_rh802w_wifi)
+	ssid=$(sed -n 's/^ucidef_set_wireless all \([^ ]*\) .*/\1/p' device/files/etc/board.d/03_rh821gwv_wifi)
 	ip=$(sed -n 's/^CONFIG_TARGET_PREINIT_IP="\(.*\)"$/\1/p' device/diffconfig)
 	(umask 077 && printf 'WiFi name: %s\nPassword:  %s\nThen open: http://%s\n' "$ssid" "$key" "$ip" > "$DIST/wifi.txt")
 	cat "$DIST/wifi.txt"

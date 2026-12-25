@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: dttos <dttos@localhost>
 Date: Thu, 24 Dec 2026 18:47:28 +0530
-Subject: [PATCH] econet: en7528: RH802W: two LAN sockets, the laser chip
+Subject: [PATCH] econet: en7528: RH821GWV-DG: two LAN sockets, the laser chip
 
 The router has two LAN sockets, on switch ports 4 and 3. Both had a link.
 
@@ -11,26 +11,26 @@ image. Not tested on a router.
 Co-Authored-By: Claude Code <noreply@anthropic.com>
 ---
  .../econet/base-files/etc/board.d/02_network  |  2 +-
- .../econet/dts/en7528_richerlink_rh802w.dts   | 51 ++++++++++++++-----
+ .../dts/en7528_richerlink_rh821gwv-dg.dts     | 51 ++++++++++++++-----
  2 files changed, 40 insertions(+), 13 deletions(-)
 
 diff --git a/target/linux/econet/base-files/etc/board.d/02_network b/target/linux/econet/base-files/etc/board.d/02_network
-index 0cedcd7..0dbbc91 100644
+index cd4441c..4f76cf5 100644
 --- a/target/linux/econet/base-files/etc/board.d/02_network
 +++ b/target/linux/econet/base-files/etc/board.d/02_network
 @@ -14,7 +14,7 @@ econet_setup_interfaces()
  	jiofiber,jcow414|\
  	nokia,g-2425g|\
- 	richerlink,rh802w)
+ 	richerlink,rh821gwv-dg)
 -		ucidef_set_interface_lan "lan1 lan2 lan3 lan4"
 +		ucidef_set_interface_lan "lan1 lan2"
  		;;
  	*)
  		# The remaining boards have no DSA switch driver yet.
-diff --git a/target/linux/econet/dts/en7528_richerlink_rh802w.dts b/target/linux/econet/dts/en7528_richerlink_rh802w.dts
-index 7fe4ece..0de645a 100644
---- a/target/linux/econet/dts/en7528_richerlink_rh802w.dts
-+++ b/target/linux/econet/dts/en7528_richerlink_rh802w.dts
+diff --git a/target/linux/econet/dts/en7528_richerlink_rh821gwv-dg.dts b/target/linux/econet/dts/en7528_richerlink_rh821gwv-dg.dts
+index 5b9e3cc..5a0f98c 100644
+--- a/target/linux/econet/dts/en7528_richerlink_rh821gwv-dg.dts
++++ b/target/linux/econet/dts/en7528_richerlink_rh821gwv-dg.dts
 @@ -222,17 +222,7 @@
  	status = "okay";
  };

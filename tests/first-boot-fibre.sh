@@ -14,7 +14,7 @@ flash() { # serial, password: 12 and 10 characters
 	printf %s "$1" | dd of="$r/tmp/mtd" bs=1 seek=$((0x14029c)) conv=notrunc 2>/dev/null
 	printf %s "$2" | dd of="$r/tmp/mtd" bs=1 seek=$((0x1402bc)) conv=notrunc 2>/dev/null
 }
-run='export RH802W_TEST_MTD=/tmp/mtd; logger() { :; }; cd /etc/uci-defaults; for f in 88-rh802w-fibre 89-g2425g-fibre-wan 98_rh802w-lan; do ( . ./$f ); done'
+run='export RH821GWV_TEST_MTD=/tmp/mtd; logger() { :; }; cd /etc/uci-defaults; for f in 88-rh821gwv-fibre 89-g2425g-fibre-wan 98_rh821gwv-lan; do ( . ./$f ); done'
 
 start new
 flash TEST0123ABCD secret1234
@@ -23,7 +23,7 @@ is "serial number from the flash" TEST0123ABCD g2425g-gpon.identity.serial
 is "PLOAM password from the flash" secret1234 g2425g-gpon.identity.ploam_password
 m=$(stat -c %a "$r/etc/config/g2425g-gpon")
 if [ "$m" = 600 ]; then echo "ok   only root can read them"; else echo "FAIL mode $m"; fail=1; fi
-is "answers like the stock firmware" rh802w g2425g-omci.profile.mib
+is "answers like the stock firmware" rh821gwv g2425g-omci.profile.mib
 is "two firmware banks" "" g2425g-omci.@image[2]
 is "the second bank" V2.1.1P1T6 g2425g-omci.@image[1].version
 is "the Internet is on the fibre" pon0 network.wan.device

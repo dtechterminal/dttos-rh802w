@@ -5,7 +5,7 @@ Read `README.md` and `notes/board-facts.md` first: hardware, flash layout, rules
 - The dumped router is the owner's main internet: never reboot, flash or
   change it. Read from the dump in `backups/` instead.
 - Images built here hold the WiFi password of the first start (`dist/wifi.txt`,
-  `device/files/etc/rh802w-wifi-key`). Never commit or publish either. Never
+  `device/files/etc/rh821gwv-wifi-key`). Never commit or publish either. Never
   start with an open WiFi: root has no password yet. After a change there run
   `tests/first-boot-wifi.sh`. After a change to the fibre settings of the first
   start: `tests/first-boot-fibre.sh`.

@@ -2,7 +2,7 @@
 # The web UI's firmware page on a PC: the built image's own ubusd, rpcd, ucode
 # and shell under qemu-mipsel-static, with this checkout's device/files.
 #
-#   - "Keep OpenWrt" and "Return to stock" (rh802w-slot.uc) against the real
+#   - "Keep OpenWrt" and "Return to stock" (rh821gwv-slot.uc) against the real
 #     boot-guard and made-up flash, called over ubus as the page does
 #   - the updater: which image it looks for, that it refuses a Nokia release,
 #     and that it asks this router's own repository
@@ -134,7 +134,7 @@ start updater
 cat >"$r/fake.uc" <<'EOF'
 import * as up from 'cortex.update';
 const NOKIA = 'openwrt-econet-en7528-nokia_g-2425g-squashfs-sysupgrade.bin';
-const OWN = 'openwrt-econet-en7528-richerlink_rh802w-squashfs-sysupgrade.bin';
+const OWN = 'openwrt-econet-en7528-richerlink_rh821gwv-dg-squashfs-sysupgrade.bin';
 let bad = 0;
 function eq(got, want, what) {
 	if (got === want) return print(`ok   ${what}\n`);
@@ -144,7 +144,7 @@ function eq(got, want, what) {
 const release = (names) => sprintf('%J', { tag_name: 'v2099.1.1', assets: map(names, (n) => ({ name: n, size: 1000,
 	browser_download_url: `https://github.com/x/y/releases/download/v2099.1.1/${n}` })) });
 
-eq(up.board(), 'richerlink,rh802w', 'updater: the board');
+eq(up.board(), 'richerlink,rh821gwv-dg', 'updater: the board');
 eq(up.asset(), OWN, 'updater: the image it looks for');
 eq(up.load_settings().repo, 'dtechterminal/dttos-rh821gwv-dg', 'updater: the repository');
 eq(up.parse_release(release([ NOKIA, up.SUMS, up.INSTALLER ]), false, up.asset()).error,
@@ -153,11 +153,11 @@ eq(up.parse_release(release([ NOKIA, OWN, up.SUMS ]), false, up.asset()).asset?.
 exit(bad);
 EOF
 # as at a first start: the package's defaults, then ours
-inside 'cd /etc/uci-defaults; for f in 50-cortex-update-repo 51-rh802w-update-repo; do ( . ./$f ); done; ucode /fake.uc' || fail=1
+inside 'cd /etc/uci-defaults; for f in 50-cortex-update-repo 51-rh821gwv-update-repo; do ( . ./$f ); done; ucode /fake.uc' || fail=1
 name=$(basename "$img")
-if [ "$name" = openwrt-econet-en7528-richerlink_rh802w-squashfs-sysupgrade.bin ]; then echo "ok   the build makes that image"
+if [ "$name" = openwrt-econet-en7528-richerlink_rh821gwv-dg-squashfs-sysupgrade.bin ]; then echo "ok   the build makes that image"
 else echo "note: $name was renamed, not compared with the name the updater looks for"; fi
-inside 'uci set cortex-update.settings.repo=me/fork; uci commit cortex-update; . /etc/uci-defaults/51-rh802w-update-repo' || true
+inside 'uci set cortex-update.settings.repo=me/fork; uci commit cortex-update; . /etc/uci-defaults/51-rh821gwv-update-repo' || true
 is "updater: a repository of the owner's own is kept" me/fork cortex-update.settings.repo
 
 [ $fail = 0 ] && echo "all passed"

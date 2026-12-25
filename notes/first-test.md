@@ -55,14 +55,14 @@ Any light while our image runs: pull the power and stop.
 
 ## 4. Our image, from memory
 
-`dist/ram/rh802w-ram.bin` is plain OpenWrt with our kernel and drivers. Its
+`dist/ram/rh821gwv-ram.bin` is plain OpenWrt with our kernel and drivers. Its
 device tree has every partition read-only and leaves out the bad-block driver
 that can write at start. So nothing in it should write flash.
 
 1. PC: address 192.168.1.2/24, no gateway.
 2. At the bootloader prompt, send the file by TFTP:
 
-       tftp -m binary 192.168.1.1 -c put rh802w-ram.bin
+       tftp -m binary 192.168.1.1 -c put rh821gwv-ram.bin
 
    > **Never call the file `tcboot.bin` or `tclinux.bin`.** The bootloader
    > writes those to flash at once. Any other name stays in memory.

@@ -15,7 +15,7 @@ not, only a serial cable would help.
 ## How it works
 
 The bootloader's choice stays on slot 2. In front of our kernel sits a small
-stub (`rh802w-boot-guard.c` in the OpenWrt patch), and behind the kernel one
+stub (`rh821gwv-boot-guard.c` in the OpenWrt patch), and behind the kernel one
 flash block with a mark.
 
 1. The stub starts the hardware watchdog (30 seconds).
@@ -77,7 +77,7 @@ for the dump.
    partition as `mtd<N>-<name>.bin`. Do it twice and compare.
 2. On the PC:
 
-       install/prepare.py DUMP_DIR dist/openwrt-econet-en7528-richerlink_rh802w-squashfs-tclinux.trx OUT_DIR
+       install/prepare.py DUMP_DIR dist/openwrt-econet-en7528-richerlink_rh821gwv-dg-squashfs-tclinux.trx OUT_DIR
 
    It stops when the unit is not like the one we know: bootloader, partitions,
    slot 1's checksum and kernel length, start flag, yaffs empty or from OpenWrt. The output

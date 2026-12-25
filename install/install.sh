@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs on the STOCK firmware of the RH802W whose dump install/prepare.py has
+# Runs on the STOCK firmware of the RH821GWV-DG whose dump install/prepare.py has
 # checked. It writes OpenWrt to slot 2, compares it, and only then tells the
 # bootloader to start slot 2. Slot 1 is not touched. Old BusyBox: plain sh.
 cd "`dirname $0`" || exit 1

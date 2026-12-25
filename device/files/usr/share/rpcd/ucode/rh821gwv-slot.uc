@@ -1,5 +1,5 @@
 // rpcd ucode plugin for the web UI's firmware page and its trial banner
-// (cortex/slot.js) on the Richerlink RH802W. The UI knows one object name,
+// (cortex/slot.js) on the Richerlink RH821GWV-DG. The UI knows one object name,
 // "g2425g.slot", so this answers under it, with the fields of the Nokia
 // G-2425G's plugin (configs/files/usr/share/rpcd/ucode/g2425g-slot.uc in the
 // parent, not in this image).
@@ -102,7 +102,7 @@ function status() {
 }
 
 function log(msg) {
-	system([ 'logger', '-t', 'rh802w-slot', msg ]);
+	system([ 'logger', '-t', 'rh821gwv-slot', msg ]);
 }
 
 const NO_MARK = 'There is no start mark: this image was started from memory.';

@@ -7,7 +7,7 @@
 # where the stock firmware keeps them (read-only, "reservearea"). In our
 # settings they are an identity typed in by the owner, because the driver
 # itself only knows the Nokia's factory record.
-R=${RH802W_TEST_MTD:-}
+R=${RH821GWV_TEST_MTD:-}
 if [ -z "$(uci -q get g2425g-gpon.identity.serial)" ]; then
 	mtd=${R:-/dev/$(sed -n 's/^\(mtd[0-9]*\):.*"reservearea"$/\1/p' /proc/mtd)}
 	at() { dd if="$mtd" bs=4 skip=$(($1 / 4)) count="$2" 2>/dev/null | tr -d '\000\377'; }
@@ -20,14 +20,14 @@ if [ -z "$(uci -q get g2425g-gpon.identity.serial)" ]; then
 		uci set g2425g-gpon.identity.hw_version=V2.1
 		uci commit g2425g-gpon
 	else
-		logger -t rh802w-fibre "no fibre serial number in reservearea: set it in the web UI"
+		logger -t rh821gwv-fibre "no fibre serial number in reservearea: set it in the web UI"
 	fi
 fi
 
 # What the exchange asks over OMCI: the answers of the stock firmware.
 if [ -z "$(uci -q get g2425g-omci.profile.mib)" ] && uci -q get g2425g-omci.profile >/dev/null; then
 	uci -q batch <<-U
-	set g2425g-omci.profile.mib='rh802w'
+	set g2425g-omci.profile.mib='rh821gwv'
 	set g2425g-omci.profile.vendor_id='ZTEG'
 	set g2425g-omci.profile.product_code='8028'
 	set g2425g-omci.profile.equipment_id='RH821GWV-DG'

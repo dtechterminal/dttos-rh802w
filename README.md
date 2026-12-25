@@ -114,7 +114,8 @@ on the parent's `main` once that branch is merged.
 
 The model is `RH821GWV-DG`: on the label, in the factory's record in the flash, and as the equipment
 ID the router tells the exchange. Until 2026-12-25 this project called it RH802W, after the tag inside
-Hathway's firmware image (`RH802W_DB_Hathway`). File names and code may still say so.
+Hathway's firmware image (`RH802W_DB_Hathway`). An image
+built before that date does not take an upgrade to the new name: go back to stock and install again.
 
 The maker is Richerlink. The Nokia G-2425G port (`g2425g-openwrt`) uses the same chip and WiFi. Its
 laser is a UX3320, so its laser code does not fit here: the EN7571 has its own driver in the parent.

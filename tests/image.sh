@@ -25,7 +25,7 @@ open_image() {
 	inside true || { echo "cannot run MIPS programs here: needs Linux 6.7 or later" >&2; exit 1; }
 }
 
-start() { r=$t/$1; cp -a "$t/rom" "$r"; mkdir -p "$r/tmp/sysinfo" "$r/tmp/lock"; echo richerlink,rh802w >"$r/tmp/sysinfo/board_name"; echo RH802W >"$r/tmp/sysinfo/model"; }
+start() { r=$t/$1; cp -a "$t/rom" "$r"; mkdir -p "$r/tmp/sysinfo" "$r/tmp/lock"; echo richerlink,rh821gwv-dg >"$r/tmp/sysinfo/board_name"; echo RH821GWV-DG >"$r/tmp/sysinfo/model"; }
 
 # The kernel is told about MIPS programs in a user namespace only (Linux 6.7 or
 # later), so no root and nothing left on the PC

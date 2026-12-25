@@ -1,8 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: dttos <dttos@localhost>
 Date: Thu, 24 Dec 2026 18:12:37 +0530
-Subject: [PATCH] econet: en7528: RH802W: keep the kernel log over a reset,
- restart on lockups
+Subject: [PATCH] econet: en7528: RH821GWV-DG: keep the kernel log over a
+ reset, restart on lockups
 
 The hardware NAT's safety latch asks pstore how the last start ended. This
 board had no ramoops, so every end that was not a clean restart, a power cut
@@ -17,14 +17,14 @@ power cut, and only the third one in a row switches hardware NAT off.
 
 Co-Authored-By: Claude Code <noreply@anthropic.com>
 ---
- .../econet/dts/en7528_richerlink_rh802w.dts   | 31 ++++++++++++++++++-
+ .../dts/en7528_richerlink_rh821gwv-dg.dts     | 31 ++++++++++++++++++-
  target/linux/econet/image/en7528.mk           |  3 +-
  2 files changed, 32 insertions(+), 2 deletions(-)
 
-diff --git a/target/linux/econet/dts/en7528_richerlink_rh802w.dts b/target/linux/econet/dts/en7528_richerlink_rh802w.dts
-index f5edf0d..7fe4ece 100644
---- a/target/linux/econet/dts/en7528_richerlink_rh802w.dts
-+++ b/target/linux/econet/dts/en7528_richerlink_rh802w.dts
+diff --git a/target/linux/econet/dts/en7528_richerlink_rh821gwv-dg.dts b/target/linux/econet/dts/en7528_richerlink_rh821gwv-dg.dts
+index c9bbb08..5b9e3cc 100644
+--- a/target/linux/econet/dts/en7528_richerlink_rh821gwv-dg.dts
++++ b/target/linux/econet/dts/en7528_richerlink_rh821gwv-dg.dts
 @@ -38,14 +38,43 @@
  		reg = <0x00000000 0x0f000000>;
  	};
@@ -71,15 +71,15 @@ index f5edf0d..7fe4ece 100644
  
  	/* The timer/watchdog block ticks at half this rate: 112.5 MHz. */
 diff --git a/target/linux/econet/image/en7528.mk b/target/linux/econet/image/en7528.mk
-index d0c67ee..62a35a8 100644
+index 5642b13..8c7a928 100644
 --- a/target/linux/econet/image/en7528.mk
 +++ b/target/linux/econet/image/en7528.mk
-@@ -146,6 +146,7 @@ define Device/richerlink_rh802w
-   KERNEL := kernel-bin | append-dtb | rh802w-boot-guard | lzma | \
-     check-size 3900k | kernel-trx | rh802w-boot-mark
+@@ -146,6 +146,7 @@ define Device/richerlink_rh821gwv-dg
+   KERNEL := kernel-bin | append-dtb | rh821gwv-boot-guard | lzma | \
+     check-size 3900k | kernel-trx | rh821gwv-boot-mark
    KERNEL_INITRAMFS := kernel-bin | append-ram-dtb | check-size 15m
 -  DEVICE_PACKAGES := kmod-usb3 kmod-mt7603 kmod-mt7615e kmod-mt7663-firmware-ap
 +  DEVICE_PACKAGES := kmod-usb3 kmod-mt7603 kmod-mt7615e \
 +    kmod-mt7663-firmware-ap kmod-ramoops
  endef
- TARGET_DEVICES += richerlink_rh802w
+ TARGET_DEVICES += richerlink_rh821gwv-dg

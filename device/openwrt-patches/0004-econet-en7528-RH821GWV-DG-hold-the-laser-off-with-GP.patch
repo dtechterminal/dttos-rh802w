@@ -1,20 +1,20 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: dttos <dttos@localhost>
 Date: Thu, 24 Dec 2026 22:21:47 +0530
-Subject: [PATCH] econet: en7528: RH802W: hold the laser off with GPIO 16,
+Subject: [PATCH] econet: en7528: RH821GWV-DG: hold the laser off with GPIO 16,
  fibre nodes
 
 Low on GPIO 16 lets the laser send, high holds it off. Drive it high from
 the start instead of leaving it to the board's pull-up. Add the fibre PHY
 and MAC, for the modules that are loaded by hand.
 ---
- .../econet/dts/en7528_richerlink_rh802w.dts   | 49 ++++++++++++++++---
+ .../dts/en7528_richerlink_rh821gwv-dg.dts     | 49 ++++++++++++++++---
  1 file changed, 41 insertions(+), 8 deletions(-)
 
-diff --git a/target/linux/econet/dts/en7528_richerlink_rh802w.dts b/target/linux/econet/dts/en7528_richerlink_rh802w.dts
-index 0de645a..b23f95a 100644
---- a/target/linux/econet/dts/en7528_richerlink_rh802w.dts
-+++ b/target/linux/econet/dts/en7528_richerlink_rh802w.dts
+diff --git a/target/linux/econet/dts/en7528_richerlink_rh821gwv-dg.dts b/target/linux/econet/dts/en7528_richerlink_rh821gwv-dg.dts
+index 5a0f98c..55e0a29 100644
+--- a/target/linux/econet/dts/en7528_richerlink_rh821gwv-dg.dts
++++ b/target/linux/econet/dts/en7528_richerlink_rh821gwv-dg.dts
 @@ -161,12 +161,26 @@
  
  &pinctrl {
@@ -75,7 +75,7 @@ index 0de645a..b23f95a 100644
 +	};
 +
 +	gpon-onu@1fb64000 {
-+		compatible = "richerlink,rh802w-gpon-onu";
++		compatible = "richerlink,rh821gwv-dg-gpon-onu";
 +		reg = <0x1fb64000 0x1000>, <0x1fb00000 0x1000>,
 +		      <0x1fbf0200 0x80>;
 +		reg-names = "mac", "scu", "gpio";
@@ -86,6 +86,3 @@ index 0de645a..b23f95a 100644
  };
  
  /* the unit's optical calibration, only read */
--- 
-2.56.1
-

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the dump of ONE RH802W and make the install files for that unit.
+"""Check the dump of ONE RH821GWV-DG and make the install files for that unit.
 
     install/prepare.py DUMP_DIR IMAGE.trx OUT_DIR
 

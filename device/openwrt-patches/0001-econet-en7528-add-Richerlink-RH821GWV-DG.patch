@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: dttos <dttos@localhost>
 Date: Wed, 23 Dec 2026 22:13:12 +0530
-Subject: [PATCH] econet: en7528: add Richerlink RH802W
+Subject: [PATCH] econet: en7528: add Richerlink RH821GWV-DG
 
 EN7528, 256 MiB RAM, 256 MiB SPI-NAND, MT7603E + MT7663E, four
 LAN ports, USB, GPON. Sold by Hathway in India.
@@ -11,7 +11,7 @@ stock firmware in slot 1, the bootloader and the factory data are
 read-only. The initramfs image has its own device tree and does not write
 flash. GPIO 16, the laser's transmit disable, is reserved.
 
-A stub in front of the kernel (rh802w-boot-guard) arms the watchdog and
+A stub in front of the kernel (rh821gwv-boot-guard) arms the watchdog and
 goes back to the stock slot by itself when the last start did not work. The
 bad block tables, shared with the bootloader and the stock firmware, are
 only read when the kernel starts (econet,bmt-no-init-write).
@@ -26,27 +26,27 @@ Co-Authored-By: Claude Code <noreply@anthropic.com>
  .../econet/base-files/etc/board.d/02_network  |   3 +-
  .../econet/base-files/lib/upgrade/platform.sh |  12 +-
  .../linux/econet/base-files/sbin/en75_chboot  |   9 +
- .../dts/en7528_richerlink_rh802w-ram.dts      |  27 ++
- .../econet/dts/en7528_richerlink_rh802w.dts   | 322 ++++++++++++++++++
+ .../dts/en7528_richerlink_rh821gwv-dg-ram.dts |  27 ++
+ .../dts/en7528_richerlink_rh821gwv-dg.dts     | 322 ++++++++++++++++++
  .../econet/files/drivers/mtd/nand/en75_bmt.c  |  21 +-
  target/linux/econet/image/en7528.mk           |  55 +++
- target/linux/econet/image/rh802w-boot-guard.c | 159 +++++++++
+ .../linux/econet/image/rh821gwv-boot-guard.c  | 159 +++++++++
  ...903-snand-give-up-without-usable-bmt.patch |  23 ++
  10 files changed, 631 insertions(+), 5 deletions(-)
- create mode 100644 target/linux/econet/dts/en7528_richerlink_rh802w-ram.dts
- create mode 100644 target/linux/econet/dts/en7528_richerlink_rh802w.dts
- create mode 100644 target/linux/econet/image/rh802w-boot-guard.c
+ create mode 100644 target/linux/econet/dts/en7528_richerlink_rh821gwv-dg-ram.dts
+ create mode 100644 target/linux/econet/dts/en7528_richerlink_rh821gwv-dg.dts
+ create mode 100644 target/linux/econet/image/rh821gwv-boot-guard.c
  create mode 100644 target/linux/econet/patches-6.18/903-snand-give-up-without-usable-bmt.patch
 
 diff --git a/target/linux/econet/base-files/etc/board.d/01_leds b/target/linux/econet/base-files/etc/board.d/01_leds
-index 6df2b78..0abbb35 100644
+index 6df2b78..26be2d3 100644
 --- a/target/linux/econet/base-files/etc/board.d/01_leds
 +++ b/target/linux/econet/base-files/etc/board.d/01_leds
 @@ -46,6 +46,11 @@ nokia,g-2425g)
  	ucidef_set_led_wlan "wlan2g" "WLAN 2.4G" "mt76-phy0" "phy0tpt"
  	ucidef_set_led_wlan "wlan5g" "WLAN 5G" "mt76-phy1" "phy1tpt"
  	;;
-+richerlink,rh802w)
++richerlink,rh821gwv-dg)
 +	# Which lamp belongs to which socket is a guess.
 +	ucidef_set_led_usbport "usb1" "USB 1" ":usb-1" "usb1-port1" "usb2-port1"
 +	ucidef_set_led_usbport "usb2" "USB 2" ":usb-2" "usb1-port2"
@@ -55,7 +55,7 @@ index 6df2b78..0abbb35 100644
  
  board_config_flush
 diff --git a/target/linux/econet/base-files/etc/board.d/02_network b/target/linux/econet/base-files/etc/board.d/02_network
-index 88fd335..0cedcd7 100644
+index 88fd335..cd4441c 100644
 --- a/target/linux/econet/base-files/etc/board.d/02_network
 +++ b/target/linux/econet/base-files/etc/board.d/02_network
 @@ -12,7 +12,8 @@ econet_setup_interfaces()
@@ -64,19 +64,19 @@ index 88fd335..0cedcd7 100644
  	jiofiber,jcow414|\
 -	nokia,g-2425g)
 +	nokia,g-2425g|\
-+	richerlink,rh802w)
++	richerlink,rh821gwv-dg)
  		ucidef_set_interface_lan "lan1 lan2 lan3 lan4"
  		;;
  	*)
 diff --git a/target/linux/econet/base-files/lib/upgrade/platform.sh b/target/linux/econet/base-files/lib/upgrade/platform.sh
-index bbe5cf3..8917c38 100644
+index bbe5cf3..b031e92 100644
 --- a/target/linux/econet/base-files/lib/upgrade/platform.sh
 +++ b/target/linux/econet/base-files/lib/upgrade/platform.sh
 @@ -62,6 +62,15 @@ platform_check_image() {
  	jiofiber,jcow414)
  		return 0
  		;;
-+	richerlink,rh802w)
++	richerlink,rh821gwv-dg)
 +		# the image that runs from memory leaves flash alone
 +		[ -n "$(find_mtd_index tclinux_kernel)" ] || {
 +			echo "started from memory: this image does not write flash"
@@ -94,19 +94,19 @@ index bbe5cf3..8917c38 100644
  	jiofiber,jcow407|\
 -	jiofiber,jcow414)
 +	jiofiber,jcow414|\
-+	richerlink,rh802w)
++	richerlink,rh821gwv-dg)
  		CI_KERNPART="tclinux_kernel"
  		nand_do_upgrade "$1"
  		;;
 diff --git a/target/linux/econet/base-files/sbin/en75_chboot b/target/linux/econet/base-files/sbin/en75_chboot
-index 165a3eb..9393db4 100755
+index 165a3eb..bc4f1f3 100755
 --- a/target/linux/econet/base-files/sbin/en75_chboot
 +++ b/target/linux/econet/base-files/sbin/en75_chboot
 @@ -173,6 +173,15 @@ main() {
          code_openwrt=30
          code_factory=31
          ;;
-+    richerlink,rh802w)
++    richerlink,rh821gwv-dg)
 +        # The flag stays on OpenWrt's slot (2). The stub in front of the
 +        # kernel goes back to stock by a mark of its own.
 +        case "$1" in
@@ -118,15 +118,15 @@ index 165a3eb..9393db4 100755
      chinamobile,gs3101)
          part=$(part_named '"reservearea"')
          offset_blocks=12
-diff --git a/target/linux/econet/dts/en7528_richerlink_rh802w-ram.dts b/target/linux/econet/dts/en7528_richerlink_rh802w-ram.dts
+diff --git a/target/linux/econet/dts/en7528_richerlink_rh821gwv-dg-ram.dts b/target/linux/econet/dts/en7528_richerlink_rh821gwv-dg-ram.dts
 new file mode 100644
-index 0000000..6ccbe19
+index 0000000..a4359a5
 --- /dev/null
-+++ b/target/linux/econet/dts/en7528_richerlink_rh802w-ram.dts
++++ b/target/linux/econet/dts/en7528_richerlink_rh821gwv-dg-ram.dts
 @@ -0,0 +1,27 @@
 +// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
 +
-+#include "en7528_richerlink_rh802w.dts"
++#include "en7528_richerlink_rh821gwv-dg.dts"
 +
 +/*
 + * The device tree of the initramfs image, which is loaded into memory for a
@@ -151,11 +151,11 @@ index 0000000..6ccbe19
 +	/delete-property/ econet,bbt-table-size;
 +	/delete-property/ econet,bmt-no-init-write;
 +};
-diff --git a/target/linux/econet/dts/en7528_richerlink_rh802w.dts b/target/linux/econet/dts/en7528_richerlink_rh802w.dts
+diff --git a/target/linux/econet/dts/en7528_richerlink_rh821gwv-dg.dts b/target/linux/econet/dts/en7528_richerlink_rh821gwv-dg.dts
 new file mode 100644
-index 0000000..f5edf0d
+index 0000000..c9bbb08
 --- /dev/null
-+++ b/target/linux/econet/dts/en7528_richerlink_rh802w.dts
++++ b/target/linux/econet/dts/en7528_richerlink_rh821gwv-dg.dts
 @@ -0,0 +1,322 @@
 +// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
 +/dts-v1/;
@@ -167,7 +167,7 @@ index 0000000..f5edf0d
 +#include <dt-bindings/leds/common.h>
 +
 +/*
-+ * Richerlink RH802W (EcoNet EN7528, 256 MiB RAM, SPI-NAND, MT7603E +
++ * Richerlink RH821GWV-DG (EcoNet EN7528, 256 MiB RAM, SPI-NAND, MT7603E +
 + * MT7663E), the Hathway fibre router.
 + *
 + * Written from a dump of the stock firmware: not tested on a router.
@@ -177,8 +177,8 @@ index 0000000..f5edf0d
 + */
 +
 +/ {
-+	model = "Richerlink RH802W";
-+	compatible = "richerlink,rh802w", "econet,en7528";
++	model = "Richerlink RH821GWV-DG";
++	compatible = "richerlink,rh821gwv-dg", "econet,en7528";
 +
 +	aliases {
 +		serial0 = &uart;
@@ -214,7 +214,7 @@ index 0000000..f5edf0d
 +		clock-frequency = <225000000>;
 +	};
 +
-+	/* Armed by rh802w-boot-guard before the kernel runs, taken over here */
++	/* Armed by rh821gwv-boot-guard before the kernel runs, taken over here */
 +	watchdog@1fbf0100 {
 +		compatible = "econet,en7528-wdt";
 +		reg = <0x1fbf0100 0x40>;
@@ -519,7 +519,7 @@ index 14dfe05..cf9f052 100644
  
  /*
 diff --git a/target/linux/econet/image/en7528.mk b/target/linux/econet/image/en7528.mk
-index 1b75470..d0c67ee 100644
+index 1b75470..5642b13 100644
 --- a/target/linux/econet/image/en7528.mk
 +++ b/target/linux/econet/image/en7528.mk
 @@ -94,3 +94,58 @@ define Device/nokia_g-2425g
@@ -532,13 +532,13 @@ index 1b75470..d0c67ee 100644
 +	cat $(KDIR)/image-$(lastword $(DEVICE_DTS)).dtb >> $@
 +endef
 +
-+# RH802W: the stub in front of the kernel (instead of the plain jump) that goes
++# RH821GWV-DG: the stub in front of the kernel (instead of the plain jump) that goes
 +# back to the stock slot when the last start did not work.
-+define Build/rh802w-boot-guard
++define Build/rh821gwv-boot-guard
 +	$(TARGET_CROSS)gcc -Os -Wall -Werror -EL -mips32r2 -msoft-float \
 +		-mno-abicalls -fno-pic -G0 -ffreestanding -fno-toplevel-reorder \
 +		-nostdlib -static -Wl,-Ttext=0x80002000,-e,_start,--build-id=none \
-+		-o $@.guard.elf rh802w-boot-guard.c
++		-o $@.guard.elf rh821gwv-boot-guard.c
 +	$(TARGET_CROSS)objcopy -O binary -j .text -j .rodata $@.guard.elf $@.guard
 +	[ $$(stat -c %s $@.guard) -le 4096 ]
 +	dd if=$@.guard of=$@.new bs=122880 conv=sync
@@ -547,13 +547,13 @@ index 1b75470..d0c67ee 100644
 +	rm -f $@.guard $@.guard.elf
 +endef
 +
-+# RH802W: the flash block behind the kernel with the mark "just installed"
-+define Build/rh802w-boot-mark
++# RH821GWV-DG: the flash block behind the kernel with the mark "just installed"
++define Build/rh821gwv-boot-mark
 +	{ printf 'RH802W-BOOT:TRY1'; \
 +		head -c 131056 /dev/zero | tr '\0' '\377'; } >> $@
 +endef
 +
-+# Richerlink RH802W, installed in stock slot 2 (24 MiB); its UBI goes on into
++# Richerlink RH821GWV-DG, installed in stock slot 2 (24 MiB); its UBI goes on into
 +# the empty partition behind the slot. The stock firmware stays in slot 1.
 +#
 +# The bootloader takes the kernel length from slot 1 even when it boots slot
@@ -561,35 +561,35 @@ index 1b75470..d0c67ee 100644
 +# kernel. So ours must be smaller than the stock one (0x3de8be bytes).
 +#
 +# The 4 MiB of the kernel are followed by the block with the start mark, see
-+# rh802w-boot-guard.c. It is part of the kernel image, so every install and
++# rh821gwv-boot-guard.c. It is part of the kernel image, so every install and
 +# every upgrade begins with a trial.
 +#
 +# The initramfs image is for a first test from memory: loaded at 0x80020000
 +# and started there. vmlinuz unpacks to 0x81000000 and must end before that.
-+define Device/richerlink_rh802w
++define Device/richerlink_rh821gwv-dg
 +  $(call Device/tclinux-ubi)
 +  DEVICE_VENDOR := Richerlink
-+  DEVICE_MODEL := RH802W
-+  DEVICE_DTS := en7528_richerlink_rh802w en7528_richerlink_rh802w-ram
++  DEVICE_MODEL := RH821GWV-DG
++  DEVICE_DTS := en7528_richerlink_rh821gwv-dg en7528_richerlink_rh821gwv-dg-ram
 +  FACTORY_SIZE := 24m
 +  KERNEL_SIZE := 4224k
 +  TRX_MODEL := RH802W_DB_Hathway
 +  TRX_LOADADDR := 0x80002000
-+  KERNEL := kernel-bin | append-dtb | rh802w-boot-guard | lzma | \
-+    check-size 3900k | kernel-trx | rh802w-boot-mark
++  KERNEL := kernel-bin | append-dtb | rh821gwv-boot-guard | lzma | \
++    check-size 3900k | kernel-trx | rh821gwv-boot-mark
 +  KERNEL_INITRAMFS := kernel-bin | append-ram-dtb | check-size 15m
 +  DEVICE_PACKAGES := kmod-usb3 kmod-mt7603 kmod-mt7615e kmod-mt7663-firmware-ap
 +endef
-+TARGET_DEVICES += richerlink_rh802w
-diff --git a/target/linux/econet/image/rh802w-boot-guard.c b/target/linux/econet/image/rh802w-boot-guard.c
++TARGET_DEVICES += richerlink_rh821gwv-dg
+diff --git a/target/linux/econet/image/rh821gwv-boot-guard.c b/target/linux/econet/image/rh821gwv-boot-guard.c
 new file mode 100644
-index 0000000..a5c08fe
+index 0000000..38307d9
 --- /dev/null
-+++ b/target/linux/econet/image/rh802w-boot-guard.c
++++ b/target/linux/econet/image/rh821gwv-boot-guard.c
 @@ -0,0 +1,159 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
-+ * Richerlink RH802W: start OpenWrt only while it is known to work, and go
++ * Richerlink RH821GWV-DG: start OpenWrt only while it is known to work, and go
 + * back to the stock firmware in slot 1 by itself when it is not.
 + *
 + * The bootloader unpacks slot 2 to 0x80002000 and calls it; this is what

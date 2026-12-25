@@ -2,7 +2,7 @@
 # First boot: WiFi is configured but off while 82_luci-cortex-setup runs. That
 # one takes a router with WiFi on for one that is already set up, and the setup
 # page, where root gets its password, would not open by itself.
-# 99-rh802w-defaults switches it on again when the image has a WiFi password.
+# 99-rh821gwv-defaults switches it on again when the image has a WiFi password.
 [ "$(uci -q get system.@system[0].g2425g_defaults)" = 1 ] && exit 0
 
 [ -f /etc/board.json ] && /sbin/wifi config >/dev/null 2>&1

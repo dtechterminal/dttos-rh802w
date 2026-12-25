@@ -1,8 +1,8 @@
 #!/bin/sh
-# Richerlink RH802W: keep OpenWrt only while the router can be reached, else
+# Richerlink RH821GWV-DG: keep OpenWrt only while the router can be reached, else
 # the stock firmware comes back by itself. No serial cable needed.
 #
-# The stub in front of the kernel (rh802w-boot-guard.c in the OpenWrt patch)
+# The stub in front of the kernel (rh821gwv-boot-guard.c in the OpenWrt patch)
 # starts OpenWrt only when the mark in the "bootmark" partition says TRY1
 # (just installed) or GOOD (worked last time), and changes it to USE1 or USE2
 # at once. Whatever goes wrong after that, the next start is stock, until
@@ -21,7 +21,7 @@
 #   boot-guard keep     write GOOD now
 #   boot-guard stock    the next start is stock
 #   boot-guard state    the same for programs, as key=value lines (rpcd
-#                       rh802w-slot.uc, behind the web UI's firmware page)
+#                       rh821gwv-slot.uc, behind the web UI's firmware page)
 #   boot-guard run      the watch, started by /lib/preinit/04_boot_guard
 
 LIMIT=${BOOT_GUARD_LIMIT:-600}

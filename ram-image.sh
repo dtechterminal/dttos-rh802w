@@ -24,9 +24,9 @@ trap 'mv "$O/.config.full" "$O/.config"; rm -rf "$O/files" "$O/bin/targets"
 
 # the same address, and WiFi on from the start, here too
 mkdir -p "$O/files/etc/board.d" "$O/files/etc/uci-defaults"
-cp -p device/files/etc/uci-defaults/98_rh802w-lan "$O/files/etc/uci-defaults/"
-cp -p device/files/etc/board.d/03_rh802w_wifi "$O/files/etc/board.d/"
-cp -p device/files/etc/rh802w-wifi-key "$O/files/etc/"
+cp -p device/files/etc/uci-defaults/98_rh821gwv-lan "$O/files/etc/uci-defaults/"
+cp -p device/files/etc/board.d/03_rh821gwv_wifi "$O/files/etc/board.d/"
+cp -p device/files/etc/rh821gwv-wifi-key "$O/files/etc/"
 
 # Kernel modules stay as =m, so that the kernel is configured the same. The
 # other packages go back to OpenWrt's defaults for the board.
@@ -59,5 +59,5 @@ img=$O/bin/targets/econet/en7528/openwrt-econet-en7528-$DEVICE-initramfs-kernel.
 [ -s "$img" ] || { echo "no initramfs image (too big?)" >&2; exit 1; }
 rm -rf "$DIST/ram"
 mkdir -p "$DIST/ram"
-cp "$img" "$DIST/ram/rh802w-ram.bin"
-(cd "$DIST/ram" && sha256sum rh802w-ram.bin | tee SHA256SUMS && ls -l)
+cp "$img" "$DIST/ram/rh821gwv-ram.bin"
+(cd "$DIST/ram" && sha256sum rh821gwv-ram.bin | tee SHA256SUMS && ls -l)
